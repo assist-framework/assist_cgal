@@ -81,14 +81,17 @@ public:
 
     void init() override;
 
+
+
     void doUpdate() ;
-    void writeObj();
     void computeNormals();
 
 
     void geometry_to_surface(Surface &s);
     void surface_to_geometry(Surface &s);
     bool testVertexAndFindIndex(const Vec3 &vertex, int &index);
+
+    DataCallback c_polyCallback;
 
     //Inputs
     Data<VecCoord> d_inVertices; ///< List of vertices

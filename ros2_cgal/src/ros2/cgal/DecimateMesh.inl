@@ -41,6 +41,8 @@ DecimateMesh::DecimateMesh()
     , d_outNormals(initData (&d_outNormals, "outputNormals", "New normals after decimation") )
     , d_writeToFile(initData (&d_writeToFile, false, "writeToFile", "Writes the decimated mesh into a file") )
 {
+    c_polyCallback.addInputs({&d_inVertices,&d_inTriangles,&d_edgesTarget,&d_edgesRatio});
+    c_polyCallback.addCallback(std::bind(&DecimateMesh::doUpdate,this));
 }
 
 DecimateMesh::~DecimateMesh()
