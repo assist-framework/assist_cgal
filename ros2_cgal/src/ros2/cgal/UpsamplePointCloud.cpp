@@ -19,26 +19,23 @@
 *                                                                             *
 * Contact information: contact@sofa-framework.org                             *
 ******************************************************************************/
-#include <CGALPlugin/UpsamplePointCloud.h>
 
 #include <CGAL/Exact_predicates_inexact_constructions_kernel.h>
 #include <CGAL/edge_aware_upsample_point_set.h>
 
-#include <sofa/core/ObjectFactory.h>
+#include <ros2/cgal/UpsamplePointCloud.h>
+#include <ros2/flow/ObjectFactory.h>
 
+namespace ros2::cgal {
 
-int UpsamplePointCloudClass = sofa::core::RegisterObject("Generates a denser point cloud from an input point cloud")
-        .add< cgal::UpsamplePointCloud >()
-        ;
+    int UpsamplePointCloudClass = flow::RegisterObject("UpsamplePointCloud")
+            .add<UpsamplePointCloud>();
 
+}
 
-namespace cgal
+namespace ros2::cgal
 {
 
-using sofa::helper::ReadAccessor;
-using sofa::helper::WriteAccessor;
-using sofa::Data;
-using sofa::core::objectmodel::ComponentState ;
 
 typedef CGAL::Exact_predicates_inexact_constructions_kernel Kernel;
 typedef Kernel::Point_3 Point_3;
@@ -55,48 +52,32 @@ UpsamplePointCloud::UpsamplePointCloud()
     , d_positionsOut(initData (&d_positionsOut, "outputPosition", "Output denser point cloud positions"))
     , d_normalsOut(initData (&d_normalsOut, "outputNormals", "Output normals of denser point cloud"))
 {
-    addInput(&d_positionsIn);
-    addInput(&d_normalsIn);
-    addOutput(&d_positionsOut);
-    addOutput(&d_normalsOut);
 
-    setDirtyValue();
+    c_polyCallback.addInputs({&d_positionsIn,&d_normalsIn});
+    c_polyCallback.addCallback(std::bind(&UpsamplePointCloud::doUpdate,this));
+
+    d_positionsIn.setOption(flow::DataOption::IN|flow::DataOption::NO_SAVE);
+    d_normalsIn.setOption(flow::DataOption::IN|flow::DataOption::NO_SAVE);
+    d_positionsOut.setOption(flow::DataOption::OUT|flow::DataOption::NO_SAVE);
+    d_normalsOut.setOption(flow::DataOption::OUT|flow::DataOption::NO_SAVE);
 }
 
 
-void UpsamplePointCloud::init()
-{
-    d_componentState.setValue(ComponentState::Invalid);
-
-    if(d_positionsIn.getValue().empty()){
-        msg_error() << "No input positions. The component is disabled.";
-        return;
-    }
-
-    if(d_normalsIn.getValue().empty()){
-        msg_error() << "No input normals. The component is disabled.";
-        return;
-    }
-
-    d_componentState.setValue(ComponentState::Valid);
-}
 
 
 void UpsamplePointCloud::doUpdate()
 {
-    if(d_componentState.getValue() == ComponentState::Invalid)
-        return;
 
-    ReadAccessor< Data<VecCoord> > positionsIn = d_positionsIn;
-    ReadAccessor< Data<VecCoord> > normalsIn = d_normalsIn;
-    WriteAccessor< Data<VecCoord> > positionsOut = d_positionsOut;
-    WriteAccessor< Data<VecCoord> > normalsOut = d_normalsOut;
+    auto positionsIn = d_positionsIn.getValue();
+    auto normalsIn = d_normalsIn.getValue();
+    auto positionsOut = d_positionsOut.beginEdit();
+    auto normalsOut = d_normalsOut.beginEdit();
 
     std::vector<Pwn> points;
     auto pointMap = CGAL::First_of_pair_property_map<Pwn>();
     auto normalMap = CGAL::Second_of_pair_property_map<Pwn>();
 
-    for (sofa::Index i = 0; i<positionsIn.size() ; i++)
+    for (unsigned i = 0; i<positionsIn.size() ; i++)
     {
         Point_3 p( positionsIn[i][0], positionsIn[i][1], positionsIn[i][2] );
         Vector_3 n( normalsIn[i][0], normalsIn[i][1], normalsIn[i][2] );
@@ -119,8 +100,8 @@ void UpsamplePointCloud::doUpdate()
                                                       neighbor_radius(neighbor_radius).
                                                       number_of_output_points(number_of_output_points));
 
-    positionsOut.clear();
-    normalsOut.clear();
+    positionsOut->clear();
+    normalsOut->clear();
     for (auto pos: points)
     {
         Point p;
@@ -128,14 +109,14 @@ void UpsamplePointCloud::doUpdate()
         p[1] = CGAL::to_double(pos.first.y());
         p[2] = CGAL::to_double(pos.first.z());
 
-        positionsOut.push_back(p);
+        positionsOut->push_back(p);
 
         Point n;
         n[0] = CGAL::to_double(pos.second.x());
         n[1] = CGAL::to_double(pos.second.y());
         n[2] = CGAL::to_double(pos.second.z());
 
-        normalsOut.push_back(n);
+        normalsOut->push_back(n);
     }
 }
 

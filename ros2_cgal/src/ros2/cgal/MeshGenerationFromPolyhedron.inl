@@ -396,6 +396,9 @@ void MeshGenerationFromPolyhedron::doUpdate()
 
 //    frozen.setValue(false);
     meshingSeed.setValue(CGAL::get_default_random().get_seed());
+
+    f_newX0.endEdit();
+    f_tetrahedra.endEdit();
 }
 
 //template <class DataTypes>

@@ -21,9 +21,8 @@
 ******************************************************************************/
 #pragma once
 
-#include <CGALPlugin/Refine2DMesh.h>
-#include <sofa/core/visual/VisualParams.h>
-#include <sofa/type/RGBAColor.h>
+#include <ros2/cgal/Refine2DMesh.h>
+
 
 #define CGAL_MESH_2_VERBOSE
 
@@ -43,13 +42,11 @@
 //CGAL
 struct K: public CGAL::Exact_predicates_inexact_constructions_kernel {};
 
-using namespace sofa;
 
-namespace cgal
+namespace ros2::cgal
 {
     
-    template <class DataTypes>
-    Refine2DMesh<DataTypes>::Refine2DMesh()
+    Refine2DMesh::Refine2DMesh()
     : d_points( initData (&d_points, "inputPoints", "Position coordinates (3D, z=0)"))
     , d_edges(initData(&d_edges, "inputEdges", "Constraints (edges)"))
     , d_edgesData1(initData(&d_edgesData1, "inputEdgesData1", "Data values defined on constrained edges"))
@@ -69,39 +66,33 @@ namespace cgal
     , p_viewSeedPoints(initData(&p_viewSeedPoints, false, "viewSeedPoints", "Display Seed Points"))
     , p_viewRegionPoints(initData(&p_viewRegionPoints, false, "viewRegionPoints", "Display Region Points"))
     {
-        
+        c_polyCallback.addInputs({&d_points,&d_edges,&d_edgesData1,&d_edgesData2,&d_seedPoints,&d_regionPoints,&d_useInteriorPoints});
+        c_polyCallback.addCallback(std::bind(&Refine2DMesh::doUpdate,this));
     }
     
-    template <class DataTypes>
-    void Refine2DMesh<DataTypes>::init()
+
+    void Refine2DMesh::init()
     {
-        addInput(&d_points);
-        addInput(&d_edges);
-        addInput(&d_edgesData1);
-        addInput(&d_edgesData2);
-        addInput(&d_seedPoints);
-        addInput(&d_regionPoints);
-        addInput(&d_useInteriorPoints);
+        d_points.setOption(flow::DataOption::IN|flow::DataOption::NO_SAVE);
+        d_edges.setOption(flow::DataOption::IN|flow::DataOption::NO_SAVE);
+        d_edgesData1.setOption(flow::DataOption::IN|flow::DataOption::NO_SAVE);
+        d_edgesData2.setOption(flow::DataOption::IN|flow::DataOption::NO_SAVE);
+        d_seedPoints.setOption(flow::DataOption::IN|flow::DataOption::NO_SAVE);
+        d_regionPoints.setOption(flow::DataOption::IN|flow::DataOption::NO_SAVE);
+        d_useInteriorPoints.setOption(flow::DataOption::IN);
+
+        d_newPoints.setOption(flow::DataOption::OUT|flow::DataOption::NO_SAVE);
+        d_newTriangles.setOption(flow::DataOption::OUT|flow::DataOption::NO_SAVE);
+        d_newEdges.setOption(flow::DataOption::OUT|flow::DataOption::NO_SAVE);
+        d_newEdgesData1.setOption(flow::DataOption::OUT|flow::DataOption::NO_SAVE);
+        d_newEdgesData2.setOption(flow::DataOption::OUT|flow::DataOption::NO_SAVE);
+        d_trianglesRegion.setOption(flow::DataOption::OUT|flow::DataOption::NO_SAVE);
+        d_newBdPoints.setOption(flow::DataOption::OUT|flow::DataOption::NO_SAVE);
         
-        addOutput(&d_newPoints);
-        addOutput(&d_newTriangles);
-        addOutput(&d_newEdges);
-        addOutput(&d_newEdgesData1);
-        addOutput(&d_newEdgesData2);
-        addOutput(&d_trianglesRegion);
-        addOutput(&d_newBdPoints);
-        
-        setDirtyValue();
     }
-    
-    template <class DataTypes>
-    void Refine2DMesh<DataTypes>::reinit()
-    {
-        setDirtyValue();
-    }
-    
-    template <class DataTypes>
-    void Refine2DMesh<DataTypes>::doUpdate()
+
+
+    void Refine2DMesh::doUpdate()
     {
         typedef CGAL::Exact_predicates_inexact_constructions_kernel K;
         typedef CGAL::Triangulation_vertex_base_with_id_2<K> Vb;
@@ -109,48 +100,48 @@ namespace cgal
         typedef CGAL::Triangulation_data_structure_2<Vb, Fb> Tds;
         typedef CGAL::Constrained_Delaunay_triangulation_2<K, Tds> CDT1;
         typedef CGAL::Constrained_triangulation_plus_2<CDT1>       CDT;
-        
+
         typedef CGAL::Delaunay_mesh_size_criteria_2<CDT> Criteria;
-        
+
         typedef CDT::Constraint_id Constraint_id;
         typedef CDT::Vertex_iterator Vertex_iterator;
         typedef CDT::Face_iterator Face_iterator;
         typedef CDT::Vertex_handle Vertex_handle;
         typedef CDT::Face_handle Face_handle;
         typedef CDT::Point CGALPoint;
-        
-        
-        helper::ReadAccessor< Data< VecCoord > > points = d_points;
-        helper::ReadAccessor< Data< VecCoord > > seeds = d_seedPoints;
-        helper::ReadAccessor< Data< VecCoord > > regions = d_regionPoints;
-        helper::ReadAccessor< Data< SeqEdges > > edges = d_edges;
-        helper::ReadAccessor< Data< VecReal > > edgesData1 = d_edgesData1;
-        helper::ReadAccessor< Data< VecReal > > edgesData2 = d_edgesData2;
+
+
+        auto points = d_points.getValue();
+        auto seeds = d_seedPoints.getValue();
+        auto regions = d_regionPoints.getValue();
+        auto edges = d_edges.getValue();
+        auto edgesData1 = d_edgesData1.getValue();
+        auto edgesData2 = d_edgesData2.getValue();
         const bool useInteriorPoints = d_useInteriorPoints.getValue();
-        
-        helper::WriteAccessor< Data< VecCoord > > newPoints = d_newPoints;
-        helper::WriteAccessor< Data< SeqTriangles > > newTriangles = d_newTriangles;
-        helper::WriteAccessor< Data< SeqEdges > > newEdges = d_newEdges;
-        helper::WriteAccessor< Data< VecReal > > newEdgesData1 = d_newEdgesData1;
-        helper::WriteAccessor< Data< VecReal > > newEdgesData2 = d_newEdgesData2;
-        helper::WriteAccessor< Data< sofa::type::vector<int> > > m_tags = d_trianglesRegion;
-        helper::WriteAccessor< Data< sofa::type::vector<PointID> > > newBdPoints = d_newBdPoints;
-        
-        newPoints.clear();
-        newTriangles.clear();
-        newEdges.clear();
-        newEdgesData1.clear();
-        newEdgesData2.clear();
-        m_tags.clear();
-        newBdPoints.clear();
-        
+
+        auto newPoints      = d_newPoints.beginEdit();
+        auto newTriangles   = d_newTriangles.beginEdit();
+        auto newEdges       = d_newEdges.beginEdit();
+        auto newEdgesData1  = d_newEdgesData1.beginEdit();
+        auto newEdgesData2  = d_newEdgesData2.beginEdit();
+        auto m_tags         = d_trianglesRegion.beginEdit();
+        auto newBdPoints    = d_newBdPoints.beginEdit();
+
+        newPoints->clear();
+        newTriangles->clear();
+        newEdges->clear();
+        newEdgesData1->clear();
+        newEdgesData2->clear();
+        m_tags->clear();
+        newBdPoints->clear();
+
         if (points.empty() && edges.empty())
         return;
-        
+
         CDT cdt;
         std::map<unsigned int, Vertex_handle> mapPointVertexHandle;
         //Insert points
-        
+
         if (useInteriorPoints)
         {
             for (unsigned int i=0 ; i<points.size() ; i++)
@@ -160,7 +151,7 @@ namespace cgal
                 mapPointVertexHandle[i] = vh;
             }
         }
-        
+
         //Insert edges (constraints)
         for (unsigned int i=0 ; i<edges.size() ; i++)
         {
@@ -172,7 +163,7 @@ namespace cgal
             std::pair<Vertex_handle, Vertex_handle> edge (mapPointVertexHandle[e[0]], mapPointVertexHandle[e[1]]);
             cdt.insert(edge.first, edge.second);
         }
-        
+
         //Prepare seed Points
         std::list<CGALPoint> listOfSeeds;
         for (unsigned int i=0 ; i<seeds.size() ; i++)
@@ -180,29 +171,29 @@ namespace cgal
             Point p = seeds[i];
             listOfSeeds.push_back(CGALPoint(p[0], p[1]));
         }
-        
+
         //Refine
         CGAL::refine_Delaunay_mesh_2(cdt, listOfSeeds.begin(), listOfSeeds.end(), Criteria(p_shapeCriteria.getValue(), p_sizeCriteria.getValue()));
-        
+
         std::map<Vertex_handle, unsigned int> mapping;
         Vertex_iterator vi = cdt.vertices_begin();
         //create indices for points
-        newPoints.clear();
+        newPoints->clear();
         for ( ; vi != cdt.vertices_end(); ++vi)
         {
             CGAL_assertion( ! cdt.is_infinite( vi));
-            
-            mapping[vi] = (unsigned int)(newPoints.size());
+
+            mapping[vi] = (unsigned int)(newPoints->size());
             Point p(CGAL::to_double(vi->point().x()), CGAL::to_double(vi->point().y()), 0.0);
-            newPoints.push_back(p);
+            newPoints->push_back(p);
         }
-        
+
         //////////tag different regions
-        m_tags.resize(cdt.number_of_faces());
-        //m_tags.fill(-1);
-        for(unsigned int i = 0; i < m_tags.size(); ++i)
-        m_tags[i] = -1;
-        
+        m_tags->resize(cdt.number_of_faces());
+        //m_tags->fill(-1);
+        for(unsigned int i = 0; i < m_tags->size(); ++i)
+        m_tags->operator[](i) = -1;
+
         //create indices for faces
         std::map<Face_handle, unsigned int> mappingFace;
         unsigned int fn = 0;
@@ -210,7 +201,7 @@ namespace cgal
         {
             mappingFace[fi] = fn;
         }
-        
+
         //for each regionPoint, search the triangle in which the regionPoint is
         std::vector<Face_handle> seedFaces;
         for (unsigned int i = 0; i < regions.size(); ++i)
@@ -225,31 +216,30 @@ namespace cgal
                 double area2 = CGAL::area(p, tri[2], tri[0]);
                 if(area0 > 0.0 && area1 > 0.0 && area2 > 0.0)
                 {
-                    msg_info() << "regionFaces[" << i <<"] = " << mappingFace[fi];
+                    std::cout << "regionFaces[" << i <<"] = " << mappingFace[fi] << std::endl;
                     seedFaces.push_back(fi);
                     inside = true;
                     break;
                 }
             }
             if(!inside)
-            msg_warning() << "RegionPoint[" << i << "] isn't inside the mesh.";
-            
+                std::cout << "RegionPoint[" << i << "] isn't inside the mesh." << std::endl;
+
         }
-        
+
         //for each region triangle, tag the whole region
         for(unsigned int i = 0; i < seedFaces.size(); ++i)
         {
             std::vector<Face_handle> region;
-            sofa::type::vector<bool> flags;
-            flags.resize(cdt.number_of_faces());
-            flags.fill(0);
+            std::vector<bool> flags;
+            flags.resize(cdt.number_of_faces(),0);
             region.push_back(seedFaces[i]);
             flags[mappingFace[seedFaces[i]]] = true;
-            
+
             for(unsigned int j = 0; j < region.size(); ++j)
             {
                 Face_handle fh = region[j];
-                m_tags[mappingFace[fh]] = i;
+                m_tags->operator[](mappingFace[fh]) = i;
 
                 //search neighbors in the same region
                 for(unsigned int k = 0; k < 3; ++k)
@@ -265,15 +255,15 @@ namespace cgal
                     flags[mappingFace[neighbor]] = true;
                     //if(cdt.are_there_incident_constraints(fh->vertex(cdt.cw(k))) && cdt.are_there_incident_constraints(fh->vertex(cdt.ccw(k))))
                     //outside the region
-                    
+
                     //  continue;
                     region.push_back(neighbor);
                 }
             }
         }
-        
+
         //////////////////////////////////
-        
+
         //output faces
         Face_iterator fi = cdt.faces_begin();
         for ( ; fi != cdt.faces_end() ; ++fi)
@@ -281,16 +271,16 @@ namespace cgal
             CGAL_assertion( mapping.find((fi->vertex(0))) != mapping.end());
             CGAL_assertion( mapping.find((fi->vertex(1))) != mapping.end());
             CGAL_assertion( mapping.find((fi->vertex(2))) != mapping.end());
-            
-            if(m_tags[mappingFace[fi]] == -1)
+
+            if(m_tags->operator[](mappingFace[fi]) == -1)
             continue;
-            
+
             Triangle t (mapping[ (fi->vertex(0))], mapping[ (fi->vertex(1))], mapping[ (fi->vertex(2))]);
-            newTriangles.push_back(t);
+            newTriangles->push_back(t);
         }
-        
+
         //output edges
-        
+
         std::set<PointID> bdPoints;
         for (unsigned int i=0 ; i<edges.size() ; i++)
         {
@@ -349,11 +339,11 @@ namespace cgal
                     CGAL_assertion( mapping.find(edge2.second) != mapping.end());
                     bdPoints.insert(mapping[edge2.first]);
                     bdPoints.insert(mapping[edge2.second]);
-                    newEdges.push_back(Edge(mapping[edge2.first], mapping[edge2.second]));
+                    newEdges->push_back(Edge(mapping[edge2.first], mapping[edge2.second]));
                     if (i < edgesData1.size())
-                    newEdgesData1.push_back(edgesData1[i]);
+                    newEdgesData1->push_back(edgesData1[i]);
                     if (i < edgesData2.size())
-                    newEdgesData2.push_back(edgesData2[i]);
+                    newEdgesData2->push_back(edgesData2[i]);
                     prev = edge.first;
                     edge.first = edge2.second;
                 }
@@ -367,47 +357,56 @@ namespace cgal
          std::pair<Vertex_handle, Vertex_handle> edge = scit->first;
          CGAL_assertion( mapping.find(edge.first) != mapping.end());
          CGAL_assertion( mapping.find(edge.second) != mapping.end());
-         newEdges.push_back(Edge(mapping[edge.first], mapping[edge.second]));
+         newEdges->push_back(Edge(mapping[edge.first], mapping[edge.second]));
          }
          */
-        
+
         // output boundary points indices
         for (std::set<PointID>::const_iterator it=bdPoints.begin(), itend=bdPoints.end(); it != itend; ++it)
-        newBdPoints.push_back(*it);
+        newBdPoints->push_back(*it);
+
+        d_newPoints.endEdit();
+        d_newTriangles.endEdit();
+        d_newEdges.endEdit();
+        d_newEdgesData1.endEdit();
+        d_newEdgesData2.endEdit();
+        d_trianglesRegion.endEdit();
+        d_newBdPoints.endEdit();
+
     }
-    
-    template <class DataTypes>
-    void Refine2DMesh<DataTypes>::draw(const sofa::core::visual::VisualParams* vparams)
-    {
-        if (p_viewSeedPoints.getValue())
-        {
-            vparams->drawTool()->saveLastState();
-
-            const VecCoord& seeds = d_seedPoints.getValue();
-            sofa::type::vector<sofa::type::Vec3> points;
-            sofa::type::RGBAColor color(0.0, 0.0, 1.0, 1);
-
-            for (unsigned int i = 0; i < seeds.size(); i++)
-                points.push_back(seeds[i]);
-                
-            vparams->drawTool()->drawPoints(points, 5, color);
-            vparams->drawTool()->restoreLastState();
-        }
-        
-        if (p_viewRegionPoints.getValue())
-        {
-            vparams->drawTool()->saveLastState();
-
-            const VecCoord& regions = d_regionPoints.getValue();
-            sofa::type::vector<sofa::type::Vec3> points;
-            sofa::type::RGBAColor color(1.0, 0.0, 0.0, 1);
-
-            for (unsigned int i = 0; i < regions.size(); i++)
-                points.push_back(regions[i]);
-
-            vparams->drawTool()->drawPoints(points, 5, color);
-            vparams->drawTool()->restoreLastState();
-        }
-    }
+//
+//    template <class DataTypes>
+//    void Refine2DMesh<DataTypes>::draw(const sofa::core::visual::VisualParams* vparams)
+//    {
+//        if (p_viewSeedPoints.getValue())
+//        {
+//            vparams->drawTool()->saveLastState();
+//
+//            const VecCoord& seeds = d_seedPoints.getValue();
+//            std::vector<sofa::type::Vec3> points;
+//            sofa::type::RGBAColor color(0.0, 0.0, 1.0, 1);
+//
+//            for (unsigned int i = 0; i < seeds.size(); i++)
+//                points.push_back(seeds[i]);
+//
+//            vparams->drawTool()->drawPoints(points, 5, color);
+//            vparams->drawTool()->restoreLastState();
+//        }
+//
+//        if (p_viewRegionPoints.getValue())
+//        {
+//            vparams->drawTool()->saveLastState();
+//
+//            const VecCoord& regions = d_regionPoints.getValue();
+//            std::vector<sofa::type::Vec3> points;
+//            sofa::type::RGBAColor color(1.0, 0.0, 0.0, 1);
+//
+//            for (unsigned int i = 0; i < regions.size(); i++)
+//                points.push_back(regions[i]);
+//
+//            vparams->drawTool()->drawPoints(points, 5, color);
+//            vparams->drawTool()->restoreLastState();
+//        }
+//    }
     
 } //cgal

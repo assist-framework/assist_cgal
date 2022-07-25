@@ -19,18 +19,58 @@
 *                                                                             *
 * Contact information: contact@sofa-framework.org                             *
 ******************************************************************************/
-#define CGALPLUGIN_REFINE2DMESH_CPP
+#pragma once
 
-#include <CGALPlugin/config.h>
-#include <CGALPlugin/Refine2DMesh.inl>
-#include <sofa/core/ObjectFactory.h>
-#include <sofa/defaulttype/VecTypes.h>
+#include <ros2/flow/BaseObject.h>
+#include <ros2/flow/data/DataCallback.h>
+#include <ros2/flow/data/DataFileName.h>
+#include <ros2/flow/type/Quat.h>
 
-using namespace sofa::defaulttype;
-using namespace cgal;
+namespace ros2::cgal
+{
 
-int Refine2DMeshClass = sofa::core::RegisterObject("Refine 2D mesh using Delaunay triangulation")
-    .add< Refine2DMesh<Vec3Types> >()
-;
+///
+/// \brief The UpsamplePointCloud class generates a denser point cloud from an input point cloud
+/// More info here: https://doc.cgal.org/latest/Point_set_processing_3/index.html#Point_set_processing_3Upsampling
+///
+class UpsamplePointCloud : public flow::BaseObject
+{
+public:
 
-template class SOFA_CGALPLUGIN_API cgal::Refine2DMesh<Vec3Types>;
+    typedef double Real;
+    typedef Vec3d Point;
+    typedef Vec3d Coord;
+    typedef typename std::vector<Coord> VecCoord;
+    typedef typename std::vector<Real> VecReal;
+
+    typedef unsigned PointID;
+    typedef Vec2u Edge;
+    typedef Vec3u Triangle;
+    typedef Vec4u Quad;
+    typedef Vec4u Tetra;
+
+    typedef typename std::vector<Edge> SeqEdge;
+    typedef typename std::vector<Triangle> SeqTriangles;
+    typedef typename std::vector<Quad> SeqQuads;
+    typedef typename std::vector<Tetra> SeqTetrahedra;
+
+public:
+    UpsamplePointCloud();
+    virtual ~UpsamplePointCloud() { };
+
+    void doUpdate() ;
+
+    DataCallback c_polyCallback;
+
+
+    //Inputs
+    Data<VecCoord> d_positionsIn; ///< Input point cloud positions
+    Data<VecCoord> d_normalsIn; ///< Input point cloud normals
+
+    //Outputs
+    Data<VecCoord> d_positionsOut; ///< Output denser point cloud positions
+    Data<VecCoord> d_normalsOut; ///< Output normals of denser point cloud positions
+};
+
+} //cgal
+

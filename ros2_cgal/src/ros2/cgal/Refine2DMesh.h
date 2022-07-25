@@ -21,45 +21,76 @@
 ******************************************************************************/
 #pragma once
 
-#include <sofa/defaulttype/VecTypes.h>
-#include <sofa/core/DataEngine.h>
-#include <sofa/core/topology/BaseMeshTopology.h>
+#include <ros2/flow/BaseObject.h>
+#include <ros2/flow/data/DataCallback.h>
+#include <ros2/flow/data/DataFileName.h>
+#include <ros2/flow/type/Quat.h>
 
-namespace cgal
+namespace ros2::cgal
 {
 
-///
-/// \brief The UpsamplePointCloud class generates a denser point cloud from an input point cloud
-/// More info here: https://doc.cgal.org/latest/Point_set_processing_3/index.html#Point_set_processing_3Upsampling
-///
-class UpsamplePointCloud : public sofa::core::DataEngine
+
+class Refine2DMesh : public flow::BaseObject
 {
 public:
-    SOFA_CLASS(UpsamplePointCloud,sofa::core::DataEngine);
 
-    typedef typename sofa::defaulttype::Vec3Types::Real Real;
-    typedef typename sofa::defaulttype::Vec3Types::Coord Point;
-    typedef typename sofa::defaulttype::Vec3Types::Coord Coord;
-    typedef typename sofa::defaulttype::Vec3Types::VecCoord VecCoord;
+    typedef double Real;
+    typedef Vec3d Point;
+    typedef Vec3d Coord;
+    typedef typename std::vector<Coord> VecCoord;
+    typedef typename std::vector<Real> VecReal;
 
-    typedef sofa::core::topology::BaseMeshTopology::Triangle Triangle;
-    typedef sofa::core::topology::BaseMeshTopology::SeqTriangles SeqTriangles;
+    typedef unsigned PointID;
+    typedef Vec2u Edge;
+    typedef Vec3u Triangle;
+    typedef Vec4u Quad;
+    typedef Vec4u Tetra;
+
+    typedef typename std::vector<Edge> SeqEdges;
+    typedef typename std::vector<Triangle> SeqTriangles;
+    typedef typename std::vector<Quad> SeqQuads;
+    typedef typename std::vector<Tetra> SeqTetrahedra;
+
+
+    DataCallback c_polyCallback;
+
 
 public:
-    UpsamplePointCloud();
-    virtual ~UpsamplePointCloud() { };
+	Refine2DMesh();
+	virtual ~Refine2DMesh() { };
 
     void init() override;
-    void doUpdate() override;
+    void reinit();
+
+    void doUpdate() ;
+//    void draw(const sofa::core::visual::VisualParams*) override;
+
 
     //Inputs
-    sofa::core::objectmodel::Data<VecCoord> d_positionsIn; ///< Input point cloud positions
-    sofa::core::objectmodel::Data<VecCoord> d_normalsIn; ///< Input point cloud normals
+    Data<VecCoord> d_points;
+    Data<SeqEdges> d_edges;
+    Data<VecReal> d_edgesData1;
+    Data<VecReal> d_edgesData2;
+    Data<VecCoord> d_seedPoints;
+    Data<VecCoord> d_regionPoints;
+    Data<bool> d_useInteriorPoints;
 
     //Outputs
-    sofa::core::objectmodel::Data<VecCoord> d_positionsOut; ///< Output denser point cloud positions
-    sofa::core::objectmodel::Data<VecCoord> d_normalsOut; ///< Output normals of denser point cloud positions
+    Data<VecCoord> d_newPoints;
+    Data<SeqTriangles> d_newTriangles;
+    Data<SeqEdges> d_newEdges;
+    Data<VecReal> d_newEdgesData1;
+    Data<VecReal> d_newEdgesData2;
+	Data<std::vector<int> > d_trianglesRegion;
+    Data<std::vector<PointID> > d_newBdPoints;
+
+    //Parameters
+	Data<double> p_shapeCriteria, p_sizeCriteria;
+	Data<bool> p_viewSeedPoints;
+	Data<bool> p_viewRegionPoints;
+
+
 };
 
-} //cgal
 
+} //cgal

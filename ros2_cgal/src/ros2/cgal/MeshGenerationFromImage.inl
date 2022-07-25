@@ -404,6 +404,10 @@ void MeshGenerationFromImage::doUpdate()
 
     d_frozen.setValue(true);
 
+    d_newX0.endEdit();
+    d_tetrahedra.endEdit();
+    d_tetraDomain.endEdit();
+    d_features.endEdit();
 }
 
 //
