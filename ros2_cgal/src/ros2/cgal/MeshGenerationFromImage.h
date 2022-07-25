@@ -1,3 +1,24 @@
+/******************************************************************************
+*                 SOFA, Simulation Open-Framework Architecture                *
+*                    (c) 2006 INRIA, USTL, UJF, CNRS, MGH                     *
+*                                                                             *
+* This program is free software; you can redistribute it and/or modify it     *
+* under the terms of the GNU Lesser General Public License as published by    *
+* the Free Software Foundation; either version 2.1 of the License, or (at     *
+* your option) any later version.                                             *
+*                                                                             *
+* This program is distributed in the hope that it will be useful, but WITHOUT *
+* ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or       *
+* FITNESS FOR A PARTICULAR PURPOSE. See the GNU Lesser General Public License *
+* for more details.                                                           *
+*                                                                             *
+* You should have received a copy of the GNU Lesser General Public License    *
+* along with this program. If not, see <http://www.gnu.org/licenses/>.        *
+*******************************************************************************
+* Authors: The SOFA Team and external contributors (see Authors.txt)          *
+*                                                                             *
+* Contact information: contact@sofa-framework.org                             *
+******************************************************************************/
 #pragma once
 
 #include <ros2/flow/BaseObject.h>
@@ -65,20 +86,6 @@ public:
 
     DataCallback c_imageCallback;
 
-//    // image data
-//    typedef _ImageTypes ImageTypes;
-//    typedef typename ImageTypes::T T;
-//    typedef typename ImageTypes::imCoord imCoord;
-//    typedef sofa::helper::WriteAccessor<sofa::core::objectmodel::Data< ImageTypes > > waImage;
-//    typedef sofa::helper::ReadAccessor<sofa::core::objectmodel::Data< ImageTypes > > raImage;
-//
-//    // transform data
-//    typedef SReal t_Real;
-//    typedef sofa::defaulttype::ImageLPTransform<t_Real> TransformType;
-//    typedef sofa::helper::WriteAccessor<sofa::core::objectmodel::Data< TransformType > > waTransform;
-//    typedef sofa::helper::ReadAccessor<sofa::core::objectmodel::Data< TransformType > > raTransform;
-
-
 public:
     MeshGenerationFromImage() ;
     virtual ~MeshGenerationFromImage() { }
@@ -120,7 +127,7 @@ public:
     Data<int> d_ordering; ///< Output points and elements ordering (0 = none, 1 = longest bbox axis)
 
     // Display
-    Data<bool> d_drawTetras; ///< display generated tetra mesh
+//    Data<bool> d_drawTetras; ///< display generated tetra mesh
 
     std::vector<int> m_tetraDomainLabels;
 

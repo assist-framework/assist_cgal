@@ -40,7 +40,7 @@ MeshGenerationFromImage::MeshGenerationFromImage()
     , d_perturbMaxTime(initData(&d_perturbMaxTime, 20.0, "perturb_max_time", "perturb maxtime"))
     , d_exudeMaxTime(initData(&d_exudeMaxTime, 20.0, "exude_max_time", "exude max time"))
     , d_ordering(initData(&d_ordering, 0, "ordering", "Output points and elements ordering (0 = none, 1 = longest bbox axis)"))
-    , d_drawTetras(initData(&d_drawTetras, false, "drawTetras", "display generated tetra mesh"))
+//    , d_drawTetras(initData(&d_drawTetras, false, "drawTetras", "display generated tetra mesh"))
 {
     c_imageCallback.addInput(&d_image);
     c_imageCallback.addCallback(std::bind(&MeshGenerationFromImage::doUpdate,this));
@@ -82,7 +82,7 @@ void MeshGenerationFromImage::init()
     d_ordering.setOption(flow::DataOption::IN);
     d_image.setOption(flow::DataOption::IN|flow::DataOption::NO_SAVE);
     d_transform.setOption(flow::DataOption::IN|flow::DataOption::NO_SAVE);
-    d_drawTetras.setOption(flow::DataOption::IN);
+//    d_drawTetras.setOption(flow::DataOption::IN);
 }
 
 

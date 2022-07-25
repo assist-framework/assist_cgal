@@ -3,7 +3,7 @@
 
 namespace ros2::cgal {
 
-int VolumicImageSelectorClass = flow::RegisterObject("MeshGenerationFromImage")
+int MeshGenerationFromImageClass = flow::RegisterObject("MeshGenerationFromImage")
         .add<MeshGenerationFromImage>();
 
 }
