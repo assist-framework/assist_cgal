@@ -47,52 +47,46 @@ namespace ros2::cgal
 {
     
     Refine2DMesh::Refine2DMesh()
-    : d_points( initData (&d_points, "inputPoints", "Position coordinates (3D, z=0)"))
-    , d_edges(initData(&d_edges, "inputEdges", "Constraints (edges)"))
-    , d_edgesData1(initData(&d_edgesData1, "inputEdgesData1", "Data values defined on constrained edges"))
-    , d_edgesData2(initData(&d_edgesData2, "inputEdgesData2", "Data values defined on constrained edges"))
-    , d_seedPoints( initData (&d_seedPoints, "seedPoints", "Seed Points (3D, z=0)") )
-    , d_regionPoints( initData (&d_regionPoints, "regionPoints", "Region Points (3D, z=0)") )
-    , d_useInteriorPoints( initData (&d_useInteriorPoints, true, "useInteriorPoints", "should inputs points not on boundaries be input to the meshing algorithm"))
-    , d_newPoints( initData (&d_newPoints, "outputPoints", "New Positions coordinates (3D, z=0)") )
-    , d_newTriangles(initData(&d_newTriangles, "outputTriangles", "List of triangles"))
-    , d_newEdges(initData(&d_newEdges, "outputEdges", "New constraints (edges)"))
-    , d_newEdgesData1(initData(&d_newEdgesData1, "outputEdgesData1", "Data values defined on new constrained edges"))
-    , d_newEdgesData2(initData(&d_newEdgesData2, "outputEdgesData2", "Data values defined on new constrained edges"))
-    , d_trianglesRegion(initData(&d_trianglesRegion, "trianglesRegion", "Region for each Triangle"))
-    , d_newBdPoints(initData(&d_newBdPoints, "outputBdPoints", "Indices of points on the boundary"))
-    , p_shapeCriteria(initData(&p_shapeCriteria, 0.125, "shapeCriteria", "Shape Criteria"))
-    , p_sizeCriteria(initData(&p_sizeCriteria, 0.5, "sizeCriteria", "Size Criteria"))
-    , p_viewSeedPoints(initData(&p_viewSeedPoints, false, "viewSeedPoints", "Display Seed Points"))
-    , p_viewRegionPoints(initData(&p_viewRegionPoints, false, "viewRegionPoints", "Display Region Points"))
+    : d_points( initLink (&d_points, "inputPoints", "Position coordinates (3D, z=0)"))
+    , d_edges(initLink(&d_edges, "inputEdges", "Constraints (edges)"))
+    , d_edgesData1(initLink(&d_edgesData1, "inputEdgesData1", "Data values defined on constrained edges"))
+    , d_edgesData2(initLink(&d_edgesData2, "inputEdgesData2", "Data values defined on constrained edges"))
+    , d_seedPoints( initLink (&d_seedPoints, "seedPoints", "Seed Points (3D, z=0)") )
+    , d_regionPoints( initLink (&d_regionPoints, "regionPoints", "Region Points (3D, z=0)") )
+    , d_newPoints( initLink (&d_newPoints, "outputPoints", "New Positions coordinates (3D, z=0)") )
+    , d_newTriangles(initLink(&d_newTriangles, "outputTriangles", "List of triangles"))
+    , d_newEdges(initLink(&d_newEdges, "outputEdges", "New constraints (edges)"))
+    , d_newEdgesData1(initLink(&d_newEdgesData1, "outputEdgesData1", "Data values defined on new constrained edges"))
+    , d_newEdgesData2(initLink(&d_newEdgesData2, "outputEdgesData2", "Data values defined on new constrained edges"))
+    , d_trianglesRegion(initLink(&d_trianglesRegion, "trianglesRegion", "Region for each Triangle"))
+    , d_newBdPoints(initLink(&d_newBdPoints, "outputBdPoints", "Indices of points on the boundary"))
+    , p_shapeCriteria(initParams(&p_shapeCriteria, 0.125, "shapeCriteria", "Shape Criteria"))
+    , p_sizeCriteria(initParams(&p_sizeCriteria, 0.5, "sizeCriteria", "Size Criteria"))
+    , p_viewSeedPoints(initParams(&p_viewSeedPoints, false, "viewSeedPoints", "Display Seed Points"))
+    , p_viewRegionPoints(initParams(&p_viewRegionPoints, false, "viewRegionPoints", "Display Region Points"))
+	, p_useInteriorPoints( initParams (&p_useInteriorPoints, true, "useInteriorPoints", "should inputs points not on boundaries be input to the meshing algorithm"))
     {
-        c_polyCallback.addInputs({&d_points,&d_edges,&d_edgesData1,&d_edgesData2,&d_seedPoints,&d_regionPoints,&d_useInteriorPoints});
-        c_polyCallback.addCallback(std::bind(&Refine2DMesh::doUpdate,this));
+		d_points.setOption(flow::LinkOption::REQUIRED);
+		d_edges.setOption(flow::LinkOption::REQUIRED);
+		d_edgesData1.setOption(flow::LinkOption::REQUIRED);
+		d_edgesData2.setOption(flow::LinkOption::REQUIRED);
+		d_seedPoints.setOption(flow::LinkOption::REQUIRED);
+		d_regionPoints.setOption(flow::LinkOption::REQUIRED);
+
+		d_newPoints.setOption(flow::LinkOption::REQUIRED);
+		d_newTriangles.setOption(flow::LinkOption::REQUIRED);
+		d_newEdges.setOption(flow::LinkOption::REQUIRED);
+		d_newEdgesData1.setOption(flow::LinkOption::REQUIRED);
+		d_newEdgesData2.setOption(flow::LinkOption::REQUIRED);
+		d_trianglesRegion.setOption(flow::LinkOption::REQUIRED);
+		d_newBdPoints.setOption(flow::LinkOption::REQUIRED);
+
+		p_useInteriorPoints.addCallback([=](){notify_link();});
+
     }
     
 
-    void Refine2DMesh::init()
-    {
-        d_points.setOption(flow::DataOption::IN|flow::DataOption::NO_SAVE);
-        d_edges.setOption(flow::DataOption::IN|flow::DataOption::NO_SAVE);
-        d_edgesData1.setOption(flow::DataOption::IN|flow::DataOption::NO_SAVE);
-        d_edgesData2.setOption(flow::DataOption::IN|flow::DataOption::NO_SAVE);
-        d_seedPoints.setOption(flow::DataOption::IN|flow::DataOption::NO_SAVE);
-        d_regionPoints.setOption(flow::DataOption::IN|flow::DataOption::NO_SAVE);
-        d_useInteriorPoints.setOption(flow::DataOption::IN);
-
-        d_newPoints.setOption(flow::DataOption::OUT|flow::DataOption::NO_SAVE);
-        d_newTriangles.setOption(flow::DataOption::OUT|flow::DataOption::NO_SAVE);
-        d_newEdges.setOption(flow::DataOption::OUT|flow::DataOption::NO_SAVE);
-        d_newEdgesData1.setOption(flow::DataOption::OUT|flow::DataOption::NO_SAVE);
-        d_newEdgesData2.setOption(flow::DataOption::OUT|flow::DataOption::NO_SAVE);
-        d_trianglesRegion.setOption(flow::DataOption::OUT|flow::DataOption::NO_SAVE);
-        d_newBdPoints.setOption(flow::DataOption::OUT|flow::DataOption::NO_SAVE);
-        
-    }
-
-
-    void Refine2DMesh::doUpdate()
+    void Refine2DMesh::execute()
     {
         typedef CGAL::Exact_predicates_inexact_constructions_kernel K;
         typedef CGAL::Triangulation_vertex_base_with_id_2<K> Vb;
@@ -117,23 +111,23 @@ namespace ros2::cgal
         auto edges = d_edges.getValue();
         auto edgesData1 = d_edgesData1.getValue();
         auto edgesData2 = d_edgesData2.getValue();
-        const bool useInteriorPoints = d_useInteriorPoints.getValue();
+        const bool useInteriorPoints = p_useInteriorPoints.getValue();
 
-        auto newPoints      = d_newPoints.beginEdit();
-        auto newTriangles   = d_newTriangles.beginEdit();
-        auto newEdges       = d_newEdges.beginEdit();
-        auto newEdgesData1  = d_newEdgesData1.beginEdit();
-        auto newEdgesData2  = d_newEdgesData2.beginEdit();
-        auto m_tags         = d_trianglesRegion.beginEdit();
-        auto newBdPoints    = d_newBdPoints.beginEdit();
+        auto newPoints      = d_newPoints->beginEdit();
+        auto newTriangles   = d_newTriangles->beginEdit();
+        auto newEdges       = d_newEdges->beginEdit();
+        auto newEdgesData1  = d_newEdgesData1->beginEdit();
+        auto newEdgesData2  = d_newEdgesData2->beginEdit();
+        auto m_tags         = d_trianglesRegion->beginEdit();
+        auto newBdPoints    = d_newBdPoints->beginEdit();
 
-        newPoints->clear();
-        newTriangles->clear();
-        newEdges->clear();
-        newEdgesData1->clear();
-        newEdgesData2->clear();
-        m_tags->clear();
-        newBdPoints->clear();
+        newPoints.clear();
+        newTriangles.clear();
+        newEdges.clear();
+        newEdgesData1.clear();
+        newEdgesData2.clear();
+        m_tags.clear();
+        newBdPoints.clear();
 
         if (points.empty() && edges.empty())
         return;
@@ -178,21 +172,21 @@ namespace ros2::cgal
         std::map<Vertex_handle, unsigned int> mapping;
         Vertex_iterator vi = cdt.vertices_begin();
         //create indices for points
-        newPoints->clear();
+        newPoints.clear();
         for ( ; vi != cdt.vertices_end(); ++vi)
         {
             CGAL_assertion( ! cdt.is_infinite( vi));
 
-            mapping[vi] = (unsigned int)(newPoints->size());
+            mapping[vi] = (unsigned int)(newPoints.size());
             Point p(CGAL::to_double(vi->point().x()), CGAL::to_double(vi->point().y()), 0.0);
-            newPoints->push_back(p);
+            newPoints.push_back(p);
         }
 
         //////////tag different regions
-        m_tags->resize(cdt.number_of_faces());
-        //m_tags->fill(-1);
-        for(unsigned int i = 0; i < m_tags->size(); ++i)
-        m_tags->operator[](i) = -1;
+        m_tags.resize(cdt.number_of_faces());
+        //m_tags.fill(-1);
+        for(unsigned int i = 0; i < m_tags.size(); ++i)
+        m_tags.operator[](i) = -1;
 
         //create indices for faces
         std::map<Face_handle, unsigned int> mappingFace;
@@ -239,7 +233,7 @@ namespace ros2::cgal
             for(unsigned int j = 0; j < region.size(); ++j)
             {
                 Face_handle fh = region[j];
-                m_tags->operator[](mappingFace[fh]) = i;
+                m_tags.operator[](mappingFace[fh]) = i;
 
                 //search neighbors in the same region
                 for(unsigned int k = 0; k < 3; ++k)
@@ -272,11 +266,11 @@ namespace ros2::cgal
             CGAL_assertion( mapping.find((fi->vertex(1))) != mapping.end());
             CGAL_assertion( mapping.find((fi->vertex(2))) != mapping.end());
 
-            if(m_tags->operator[](mappingFace[fi]) == -1)
+            if(m_tags.operator[](mappingFace[fi]) == -1)
             continue;
 
             Triangle t (mapping[ (fi->vertex(0))], mapping[ (fi->vertex(1))], mapping[ (fi->vertex(2))]);
-            newTriangles->push_back(t);
+            newTriangles.push_back(t);
         }
 
         //output edges
@@ -339,11 +333,11 @@ namespace ros2::cgal
                     CGAL_assertion( mapping.find(edge2.second) != mapping.end());
                     bdPoints.insert(mapping[edge2.first]);
                     bdPoints.insert(mapping[edge2.second]);
-                    newEdges->push_back(Edge(mapping[edge2.first], mapping[edge2.second]));
+                    newEdges.push_back(Edge(mapping[edge2.first], mapping[edge2.second]));
                     if (i < edgesData1.size())
-                    newEdgesData1->push_back(edgesData1[i]);
+                    newEdgesData1.push_back(edgesData1[i]);
                     if (i < edgesData2.size())
-                    newEdgesData2->push_back(edgesData2[i]);
+                    newEdgesData2.push_back(edgesData2[i]);
                     prev = edge.first;
                     edge.first = edge2.second;
                 }
@@ -363,15 +357,15 @@ namespace ros2::cgal
 
         // output boundary points indices
         for (std::set<PointID>::const_iterator it=bdPoints.begin(), itend=bdPoints.end(); it != itend; ++it)
-        newBdPoints->push_back(*it);
+        newBdPoints.push_back(*it);
 
-        d_newPoints.endEdit();
-        d_newTriangles.endEdit();
-        d_newEdges.endEdit();
-        d_newEdgesData1.endEdit();
-        d_newEdgesData2.endEdit();
-        d_trianglesRegion.endEdit();
-        d_newBdPoints.endEdit();
+        d_newPoints->endEdit();
+        d_newTriangles->endEdit();
+        d_newEdges->endEdit();
+        d_newEdgesData1->endEdit();
+        d_newEdgesData2->endEdit();
+        d_trianglesRegion->endEdit();
+        d_newBdPoints->endEdit();
 
     }
 //

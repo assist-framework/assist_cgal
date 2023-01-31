@@ -64,7 +64,7 @@ public:
 
     //Outputs
     flow::DataLinkOut<VecCoord> f_newX0; ///< New Rest position coordinates
-    flow::DataLinkIn<SeqTriangles> f_triangles; ///< List of triangles
+    flow::DataLinkOut<SeqTriangles> f_triangles; ///< List of triangles
 };
 
 } //cgal

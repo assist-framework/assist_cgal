@@ -87,8 +87,8 @@ MeshGenerationFromPolyhedron::MeshGenerationFromPolyhedron()
 //    , drawSurface(initData(&drawSurface, false, "drawSurface", "display input surface mesh"))
 {
     f_X0.setOption(flow::LinkOption::REQUIRED);
-    f_triangles.setOption(flow::LinkOption::AT_LEAST_ONE|flow::LinkOption::REQUIRED);
-    f_quads.setOption(flow::LinkOption::AT_LEAST_ONE|flow::LinkOption::REQUIRED);
+    f_triangles.setOption(flow::LinkOption::AT_LEAST_ONE);
+    f_quads.setOption(flow::LinkOption::AT_LEAST_ONE);
 
     f_newX0.setOption(flow::LinkOption::REQUIRED);
     f_tetrahedra.setOption(flow::LinkOption::REQUIRED);
@@ -164,8 +164,23 @@ void MeshGenerationFromPolyhedron::execute()
     typedef typename Tr::Point Point_3;
 
     const VecCoord& oldPoints = f_X0.getValue();
-    const SeqTriangles& triangles = f_triangles.getValue();
-    const SeqQuads& quads = f_quads.getValue();
+
+    const SeqTriangles* triangles = NULL;
+	const SeqQuads* quads = NULL;
+
+	//Avoid memory leak
+	SeqTriangles tempTriangles;
+	SeqQuads tempQuads;
+
+	if(f_triangles.isConnected())
+		triangles = &(f_triangles->getValue());
+	else
+		triangles = &tempTriangles;
+	if(f_quads.isConnected())
+		quads = &(f_quads->getValue());
+	else
+		quads = &tempQuads;
+
 
     auto newPoints = f_newX0->beginEdit();
     auto  tetrahedra = f_tetrahedra->beginEdit();
@@ -173,7 +188,7 @@ void MeshGenerationFromPolyhedron::execute()
     if (frozen.getValue()) return;
     newPoints.clear();
     tetrahedra.clear();
-    if (triangles.empty() && quads.empty())
+    if (triangles->empty() && quads->empty())
     {
         return;
     }
@@ -181,7 +196,7 @@ void MeshGenerationFromPolyhedron::execute()
     /// Create polyhedron
     std::cout << "Create polyhedron"<<std::endl;
     Polyhedron polyhedron;
-    AddTriangles<HalfedgeDS> builder(oldPoints, triangles, quads);
+    AddTriangles<HalfedgeDS> builder(oldPoints, *triangles, *quads);
     polyhedron.delegate(builder);
 
     std::cout << polyhedron.size_of_vertices() << " vertices, " << polyhedron.size_of_facets() << " facets."<<std::endl;

@@ -80,10 +80,11 @@ public:
     flow::DataLinkOut<std::vector<PointID> > d_newBdPoints;
 
     //Parameters
-	flow::Params<double> p_shapeCriteria, p_sizeCriteria;
+	flow::Params<double>  p_sizeCriteria;
+	flow::Params<double> p_shapeCriteria;
     flow::Params<bool> p_viewSeedPoints;
     flow::Params<bool> p_viewRegionPoints;
-    flow::Params<bool> d_useInteriorPoints;
+    flow::Params<bool> p_useInteriorPoints;
 
 
 };

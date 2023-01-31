@@ -51,32 +51,26 @@ typedef CGAL::Creator_uniform_3<double, Point_3>  PointCreator;
 typedef Polyhedron_3::Halfedge_around_facet_circulator HF_circulator;
 
 TriangularConvexHull3D::TriangularConvexHull3D()
-    : f_X0( initData (&f_X0, "inputPoints", "Rest position coordinates of the degrees of freedom") )
-    , f_newX0( initData (&f_newX0, "outputPoints", "New Rest position coordinates") )
-    , f_triangles(initData(&f_triangles, "outputTriangles", "List of triangles"))
+    : f_X0( initLink (&f_X0, "inputPoints", "Rest position coordinates of the degrees of freedom") )
+    , f_newX0( initLink (&f_newX0, "outputPoints", "New Rest position coordinates") )
+    , f_triangles(initLink(&f_triangles, "outputTriangles", "List of triangles"))
 {
-    c_polyCallback.addInputs({&f_X0});
-    c_polyCallback.addCallback(std::bind(&TriangularConvexHull3D::doUpdate,this));
-}
+	f_X0.setOption(flow::LinkOption::REQUIRED);
 
-void TriangularConvexHull3D::init()
-{
-    f_X0.setOption(flow::DataOption::IN|flow::DataOption::NO_SAVE);
-
-    f_newX0.setOption(flow::DataOption::OUT|flow::DataOption::NO_SAVE);
-    f_triangles.setOption(flow::DataOption::OUT|flow::DataOption::NO_SAVE);
+	f_newX0.setOption(flow::LinkOption::REQUIRED);
+	f_triangles.setOption(flow::LinkOption::REQUIRED);
 }
 
 
-void TriangularConvexHull3D::doUpdate()
+void TriangularConvexHull3D::execute()
 {
-    auto cloudPoints = f_X0.getValue();
-    auto newPoints = f_newX0.beginEdit();
-    auto newTriangles = f_triangles.beginEdit();
+    auto cloudPoints = f_X0->getValue();
+    auto newPoints = f_newX0->beginEdit();
+    auto newTriangles = f_triangles->beginEdit();
 
     typename VecCoord::const_iterator cloudPointsIt;
 
-    if ((!newPoints->empty()) || cloudPoints.empty()) return;
+    if ((!newPoints.empty()) || cloudPoints.empty()) return;
 
     //CGAL::Random_points_in_sphere_3<Point_3, PointCreator> gen(100.0);
     std::vector<Point_3> points;
@@ -100,7 +94,7 @@ void TriangularConvexHull3D::doUpdate()
     Polyhedron_3 P;
     CGAL::convex_hull_3(points.begin(), points.end(), P);
 
-    newPoints->clear();
+    newPoints.clear();
 
     Vertex_iterator vIt;
     Facet_iterator fIt;
@@ -119,10 +113,10 @@ void TriangularConvexHull3D::doUpdate()
         p[1] = CGAL::to_double(pointCgal.y());
         p[2] = CGAL::to_double(pointCgal.z());
 
-        newPoints->push_back(p);
+        newPoints.push_back(p);
     }
 
-    newTriangles->clear();
+    newTriangles.clear();
     //triangles
     for (fIt = P.facets_begin(); fIt != P.facets_end() ; fIt++)
     {
@@ -138,10 +132,10 @@ void TriangularConvexHull3D::doUpdate()
         }
         while( h != fIt->facet_begin()  && order < 3);
 
-        newTriangles->push_back(t);
+        newTriangles.push_back(t);
     }
-    f_newX0.endEdit();
-    f_triangles.endEdit();
+    f_newX0->endEdit();
+    f_triangles->endEdit();
 }
 
 } //cgal
