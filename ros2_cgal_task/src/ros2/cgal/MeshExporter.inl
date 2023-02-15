@@ -42,11 +42,11 @@ bool MeshExporter::writeMesh()
     const bool vtk    = all || (!d_fileFormat.getValue().compare("vtk"));
     std::cout<< "MeshExporter : " << "'" << std::endl
                << "-" << d_position->getValue().size()  << " points" << std::endl
-               << "-" << d_edges->getValue().size()     << " edges" << std::endl
-               << "-" << d_triangles->getValue().size() << " triangles" << std::endl
-               << "-" << d_quads->getValue().size()     << " quads" << std::endl
-               << "-" << d_tetras->getValue().size()    << " tetras" << std::endl
-               << "-" << d_hexas->getValue().size()     << " hexas";
+               << "-" << (d_edges.isConnected() ? d_edges->getValue().size() : 0)         << " edges" << std::endl
+               << "-" << (d_triangles.isConnected() ? d_triangles->getValue().size() : 0) << " triangles" << std::endl
+               << "-" << (d_quads.isConnected() ? d_quads->getValue().size() : 0)         << " quads" << std::endl
+               << "-" << (d_tetras.isConnected() ? d_tetras->getValue().size() : 0)       << " tetras" << std::endl
+               << "-" << (d_hexas.isConnected() ? d_hexas->getValue().size() : 0)          << " hexas";
 
     bool res = false ;
     if (vtkxml)
@@ -80,11 +80,11 @@ bool MeshExporter::writeMeshVTKXML()
     const size_t nbp = pointsPos.size();
 
     size_t numberOfCells;
-    numberOfCells = d_edges->getValue().size()
-                  + d_triangles->getValue().size()
-                  + d_quads->getValue().size()
-                  + d_tetras->getValue().size()
-                  + d_hexas->getValue().size();
+    numberOfCells = (d_edges.isConnected() ? d_edges->getValue().size() : 0)
+                  + (d_triangles.isConnected() ? d_triangles->getValue().size() : 0)
+                  + (d_quads.isConnected() ? d_quads->getValue().size() : 0)
+                  + (d_tetras.isConnected() ? d_tetras->getValue().size() : 0)
+                  + (d_hexas.isConnected() ? d_hexas->getValue().size() : 0);
 
     //write header
     outfile << "<?xml version=\"1.0\"?>\n";
@@ -265,16 +265,16 @@ bool MeshExporter::writeMeshVTK()
 
     //Write Cells
     size_t numberOfCells, totalSize;
-    numberOfCells =   d_edges->getValue().size()
-                    + d_triangles->getValue().size()
-                    + d_quads->getValue().size()
-                    + d_tetras->getValue().size()
-                    + d_hexas->getValue().size();
-    totalSize = 3*d_edges->getValue().size()
-              + 4*d_triangles->getValue().size()
-              + 5*d_quads->getValue().size()
-              + 5*d_tetras->getValue().size()
-              + 9*d_hexas->getValue().size();
+	numberOfCells =   (d_edges.isConnected() ? d_edges->getValue().size() : 0)
+					+ (d_triangles.isConnected() ? d_triangles->getValue().size() : 0)
+					+ (d_quads.isConnected() ? d_quads->getValue().size() : 0)
+					+ (d_tetras.isConnected() ? d_tetras->getValue().size() : 0)
+					+ (d_hexas.isConnected() ? d_hexas->getValue().size() : 0);
+    totalSize = 3*(d_edges.isConnected() ? d_edges->getValue().size() : 0)
+              + 4*(d_triangles.isConnected() ? d_triangles->getValue().size() : 0)
+              + 5*(d_quads.isConnected() ? d_quads->getValue().size() : 0)
+              + 5*(d_tetras.isConnected() ? d_tetras->getValue().size() : 0)
+              + 9*(d_hexas.isConnected() ? d_hexas->getValue().size() : 0);
 
 
     outfile << "CELLS " << numberOfCells << ' ' << totalSize << "\n";

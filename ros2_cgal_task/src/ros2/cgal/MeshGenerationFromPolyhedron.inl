@@ -182,8 +182,8 @@ void MeshGenerationFromPolyhedron::execute()
 		quads = &tempQuads;
 
 
-    auto newPoints = f_newX0->beginEdit();
-    auto  tetrahedra = f_tetrahedra->beginEdit();
+    auto & newPoints = f_newX0->beginEdit();
+    auto & tetrahedra = f_tetrahedra->beginEdit();
 
     if (frozen.getValue()) return;
     newPoints.clear();
