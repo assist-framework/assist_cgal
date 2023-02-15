@@ -8,7 +8,7 @@ namespace ros2::cgal
 {
 
 MeshExporter::MeshExporter()
-    : d_fileFormat( initParams(&d_fileFormat,  "format", "File format to use"))
+    : d_fileFormat( initParams(&d_fileFormat,  std::string("vtk"), "format", "File format to use"))
     , d_filename( initParams(&d_filename, "filename", "points position (will use points from topology or mechanical state if this is empty)"))
     , d_position( initLink(&d_position, "position", "points position (will use points from topology or mechanical state if this is empty)"))
     , d_edges( initLink(&d_edges, "edges", "write edge topology"))
@@ -16,7 +16,14 @@ MeshExporter::MeshExporter()
     , d_quads( initLink(&d_quads,  "quads", "write quad topology"))
     , d_tetras( initLink(&d_tetras,  "tetras", "write tetra topology"))
     , d_hexas( initLink(&d_hexas,  "hexas", "write hexa topology"))
-{}
+{
+	d_position.addOption(flow::LinkOption::REQUIRED);
+	d_edges.addOption(flow::LinkOption::AT_LEAST_ONE);
+	d_triangles.addOption(flow::LinkOption::AT_LEAST_ONE);
+	d_quads.addOption(flow::LinkOption::AT_LEAST_ONE);
+	d_tetras.addOption(flow::LinkOption::AT_LEAST_ONE);
+	d_hexas.addOption(flow::LinkOption::AT_LEAST_ONE);
+}
 
 
 void MeshExporter::execute()
@@ -99,28 +106,28 @@ bool MeshExporter::writeMeshVTKXML()
     outfile << "      <Cells>\n";
     //write connectivity
     outfile << "        <DataArray type=\"Int32\" Name=\"connectivity\" format=\"ascii\">\n";
-    if (d_edges->getValue().size())
+    if (d_edges.isConnected() && d_edges->getValue().size())
     {
         for (unsigned i=0 ; i<d_edges->getValue().size() ; i++)
             outfile << "          " << d_edges->getValue()[i] << "\n";
     }
 
-    if (d_triangles->getValue().size())
+    if (d_triangles.isConnected() && d_triangles->getValue().size())
     {
         for (unsigned i=0 ; i<d_triangles->getValue().size() ; i++)
             outfile << "          " <<  d_triangles->getValue()[i] << "\n";
     }
-    if (d_quads->getValue().size())
+    if (d_quads.isConnected() && d_quads->getValue().size())
     {
         for (unsigned i=0 ; i<d_quads->getValue().size() ; i++)
             outfile << "          " << d_quads->getValue()[i] << "\n";
     }
-    if (d_tetras->getValue().size())
+    if (d_tetras.isConnected() && d_tetras->getValue().size())
     {
         for (unsigned i=0 ; i<d_tetras->getValue().size() ; i++)
             outfile << "          " <<  d_tetras->getValue()[i] << "\n";
     }
-    if (d_hexas->getValue().size())
+    if (d_hexas.isConnected() && d_hexas->getValue().size())
     {
         for (unsigned i=0 ; i<d_hexas->getValue().size() ; i++)
             outfile << "          " <<  d_hexas->getValue()[i] << "\n";
@@ -130,7 +137,7 @@ bool MeshExporter::writeMeshVTKXML()
     int num = 0;
     outfile << "        <DataArray type=\"Int32\" Name=\"offsets\" format=\"ascii\">\n";
     outfile << "          ";
-    if (d_edges->getValue().size())
+    if (d_edges.isConnected() && d_edges->getValue().size())
     {
         for (unsigned i=0 ; i<d_edges->getValue().size() ; i++)
         {
@@ -138,7 +145,7 @@ bool MeshExporter::writeMeshVTKXML()
             outfile << num << ' ';
         }
     }
-    if (d_triangles->getValue().size())
+    if (d_triangles.isConnected() && d_triangles->getValue().size())
     {
         for (unsigned i=0 ; i<d_triangles->getValue().size() ; i++)
         {
@@ -146,7 +153,7 @@ bool MeshExporter::writeMeshVTKXML()
             outfile << num << ' ';
         }
     }
-    if (d_quads->getValue().size())
+    if (d_quads.isConnected() && d_quads->getValue().size())
     {
         for (unsigned i=0 ; i<d_quads->getValue().size() ; i++)
         {
@@ -154,7 +161,7 @@ bool MeshExporter::writeMeshVTKXML()
             outfile << num << ' ';
         }
     }
-    if (d_tetras->getValue().size())
+    if (d_tetras.isConnected() && d_tetras->getValue().size())
     {
         for (unsigned i=0 ; i<d_tetras->getValue().size() ; i++)
         {
@@ -162,7 +169,7 @@ bool MeshExporter::writeMeshVTKXML()
             outfile << num << ' ';
         }
     }
-    if (d_hexas->getValue().size())
+    if (d_hexas.isConnected() && d_hexas->getValue().size())
     {
         for (unsigned i=0 ; i<d_hexas->getValue().size() ; i++)
         {
@@ -175,27 +182,27 @@ bool MeshExporter::writeMeshVTKXML()
     //write types
     outfile << "        <DataArray type=\"UInt8\" Name=\"types\" format=\"ascii\">\n";
     outfile << "          ";
-    if (d_edges->getValue().size())
+    if (d_edges.isConnected() && d_edges->getValue().size())
     {
         for (unsigned i=0 ; i<d_edges->getValue().size() ; i++)
             outfile << 3 << ' ';
     }
-    if (d_triangles->getValue().size())
+    if (d_triangles.isConnected() && d_triangles->getValue().size())
     {
         for (unsigned i=0 ; i<d_triangles->getValue().size() ; i++)
             outfile << 5 << ' ';
     }
-    if (d_quads->getValue().size())
+    if (d_quads.isConnected() && d_quads->getValue().size())
     {
         for (unsigned i=0 ; i<d_quads->getValue().size() ; i++)
             outfile << 9 << ' ';
     }
-    if (d_tetras->getValue().size())
+    if (d_tetras.isConnected() && d_tetras->getValue().size())
     {
         for (unsigned i=0 ; i<d_tetras->getValue().size() ; i++)
             outfile << 10 << ' ';
     }
-    if (d_hexas->getValue().size())
+    if (d_hexas.isConnected() && d_hexas->getValue().size())
     {
         for (unsigned i=0 ; i<d_hexas->getValue().size() ; i++)
             outfile << 12 << ' ';
@@ -272,29 +279,29 @@ bool MeshExporter::writeMeshVTK()
 
     outfile << "CELLS " << numberOfCells << ' ' << totalSize << "\n";
 
-    if (d_edges->getValue().size())
+    if (d_edges.isConnected() && d_edges->getValue().size())
     {
         for (unsigned i=0 ; i<d_edges->getValue().size() ; i++)
             outfile << 2 << ' ' <<d_edges->getValue()[i] << "\n";
     }
 
-    if (d_triangles->getValue().size())
+    if (d_triangles.isConnected() && d_triangles->getValue().size())
     {
         for (unsigned i=0 ; i<d_triangles->getValue().size() ; i++)
             outfile << 3 << ' ' <<  d_triangles->getValue()[i] << "\n";
     }
-    if (d_quads->getValue().size())
+    if (d_quads.isConnected() && d_quads->getValue().size())
     {
         for (unsigned i=0 ; i<d_quads->getValue().size() ; i++)
             outfile << 4 << ' ' << d_quads->getValue()[i] << "\n";
     }
 
-    if (d_tetras->getValue().size())
+    if (d_tetras.isConnected() && d_tetras->getValue().size())
     {
         for (unsigned i=0 ; i<d_tetras->getValue().size() ; i++)
             outfile << 4 << ' ' <<  d_tetras->getValue()[i] << "\n";
     }
-    if (d_hexas->getValue().size())
+    if (d_hexas.isConnected() && d_hexas->getValue().size())
     {
         for (unsigned i=0 ; i<d_hexas->getValue().size() ; i++)
             outfile << 8 << ' ' <<  d_hexas->getValue()[i] << "\n";
@@ -302,29 +309,29 @@ bool MeshExporter::writeMeshVTK()
 
     outfile << "CELL_TYPES " << numberOfCells << "\n";
 
-    if (d_edges->getValue().size())
+    if (d_edges.isConnected() && d_edges->getValue().size())
     {
         for (unsigned i=0 ; i<d_edges->getValue().size() ; i++)
             outfile << 3 << "\n";
     }
 
-    if (d_triangles->getValue().size())
+    if (d_triangles.isConnected() && d_triangles->getValue().size())
     {
         for (unsigned i=0 ; i<d_triangles->getValue().size() ; i++)
             outfile << 5 << "\n";
     }
-    if (d_quads->getValue().size())
+    if (d_quads.isConnected() && d_quads->getValue().size())
     {
         for (unsigned i=0 ; i<d_quads->getValue().size() ; i++)
             outfile << 9 << "\n";
     }
 
-    if (d_tetras->getValue().size())
+    if (d_tetras.isConnected() && d_tetras->getValue().size())
     {
         for (unsigned i=0 ; i<d_tetras->getValue().size() ; i++)
             outfile << 10 << "\n";
     }
-    if (d_hexas->getValue().size())
+    if (d_hexas.isConnected() && d_hexas->getValue().size())
     {
         for (unsigned i=0 ; i<d_hexas->getValue().size() ; i++)
             outfile << 12 << "\n";
