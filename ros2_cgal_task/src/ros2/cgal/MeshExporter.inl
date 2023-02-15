@@ -75,7 +75,7 @@ bool MeshExporter::writeMeshVTKXML()
 
     outfile << std::setprecision (9);
 
-    auto pointsPos = d_position->getValue();
+    auto & pointsPos = d_position->getValue();
 
     const size_t nbp = pointsPos.size();
 
@@ -237,7 +237,7 @@ bool MeshExporter::writeMeshVTK()
 
     outfile << std::setprecision (9);
 
-    auto pointsPos = d_position->getValue();
+    auto & pointsPos = d_position->getValue();
 
 
     const size_t nbp = pointsPos.size();

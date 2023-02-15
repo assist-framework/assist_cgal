@@ -113,13 +113,13 @@ namespace ros2::cgal
         auto edgesData2 = d_edgesData2.getValue();
         const bool useInteriorPoints = p_useInteriorPoints.getValue();
 
-        auto newPoints      = d_newPoints->beginEdit();
-        auto newTriangles   = d_newTriangles->beginEdit();
-        auto newEdges       = d_newEdges->beginEdit();
-        auto newEdgesData1  = d_newEdgesData1->beginEdit();
-        auto newEdgesData2  = d_newEdgesData2->beginEdit();
-        auto m_tags         = d_trianglesRegion->beginEdit();
-        auto newBdPoints    = d_newBdPoints->beginEdit();
+        auto & newPoints      = d_newPoints->beginEdit();
+        auto & newTriangles   = d_newTriangles->beginEdit();
+        auto & newEdges       = d_newEdges->beginEdit();
+        auto & newEdgesData1  = d_newEdgesData1->beginEdit();
+        auto & newEdgesData2  = d_newEdgesData2->beginEdit();
+        auto & m_tags         = d_trianglesRegion->beginEdit();
+        auto & newBdPoints    = d_newBdPoints->beginEdit();
 
         newPoints.clear();
         newTriangles.clear();

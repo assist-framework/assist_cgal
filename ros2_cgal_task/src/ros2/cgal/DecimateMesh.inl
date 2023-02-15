@@ -122,10 +122,10 @@ void DecimateMesh::execute()
 
 void DecimateMesh::computeNormals()
 {
-    auto outVertices = d_outVertices->getValue();
-    auto outTriangles = d_outTriangles->getValue();
+    auto & outVertices = d_outVertices->getValue();
+    auto & outTriangles = d_outTriangles->getValue();
 
-    auto outNormals = d_outNormals->beginEdit();
+    auto & outNormals = d_outNormals->beginEdit();
 
 
     for (unsigned int i=0; i<outVertices.size(); i++)
@@ -157,8 +157,8 @@ void DecimateMesh::geometry_to_surface(Surface &s)
 {
 
 
-    VecCoord inVertices = d_inVertices.getValue();
-    SeqTriangles inTriangles = d_inTriangles.getValue();
+    const VecCoord &  inVertices = d_inVertices.getValue();
+    const SeqTriangles & inTriangles = d_inTriangles.getValue();
 
     typedef Surface::HalfedgeDS HalfedgeDS;
     typedef geometry_to_surface_op< HalfedgeDS> GTSO;
@@ -169,8 +169,8 @@ void DecimateMesh::geometry_to_surface(Surface &s)
 
 void DecimateMesh::surface_to_geometry(Surface &s)
 {
-    auto outVertices = d_outVertices->beginEdit();
-    auto outTriangles = d_outTriangles->beginEdit();
+    auto & outVertices = d_outVertices->beginEdit();
+    auto & outTriangles = d_outTriangles->beginEdit();
 
     for ( Surface::Facet_iterator fit( s.facets_begin() ), fend( s.facets_end() ); fit != fend; ++fit )
     {
@@ -216,7 +216,7 @@ void DecimateMesh::surface_to_geometry(Surface &s)
 // --------------------------------------------------------------------------------------
 bool DecimateMesh::testVertexAndFindIndex(const Vec3 &vertex, int &index)
 {
-    VecCoord outVertices = d_outVertices->getValue();
+    const VecCoord & outVertices = d_outVertices->getValue();
     Vec3 outVertex;
 
     bool alreadyHere = false;

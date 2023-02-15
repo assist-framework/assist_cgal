@@ -89,11 +89,11 @@ void printStats(C3t3& c3t3, Obj* obj, const char* step = "")
 
 void MeshGenerationFromImage::execute()
 {
-    auto newPoints = d_newX0->beginEdit();
-    auto tetrahedra = d_tetrahedra->beginEdit();
-    auto tetraDomain = d_tetraDomain->beginEdit();
+    auto & newPoints = d_newX0->beginEdit();
+    auto & tetrahedra = d_tetrahedra->beginEdit();
+    auto & tetraDomain = d_tetraDomain->beginEdit();
 
-    auto fts = d_features->getValue();
+    auto & fts = d_features->getValue();
 
 
     if (d_frozen.getValue())
@@ -361,11 +361,11 @@ void MeshGenerationFromImage::execute()
     default: break;
     }
 
-    auto data = d_outputCellData->beginEdit();
+    auto & data = d_outputCellData->beginEdit();
     data.clear();
     if (d_label->getValue().size() != d_labelCellData->getValue().size())
     {
-        auto labeldata = d_labelCellData->beginEdit();
+        auto & labeldata = d_labelCellData->beginEdit();
         labeldata.resize(d_label->getValue().size());
         std::cerr << "ERROR : label and labelCellData must have the same size... otherwise 0.0 will be apply for all layers"<<std::endl;;
     }

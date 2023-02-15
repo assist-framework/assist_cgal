@@ -64,9 +64,9 @@ TriangularConvexHull3D::TriangularConvexHull3D()
 
 void TriangularConvexHull3D::execute()
 {
-    auto cloudPoints = f_X0->getValue();
-    auto newPoints = f_newX0->beginEdit();
-    auto newTriangles = f_triangles->beginEdit();
+    auto & cloudPoints = f_X0->getValue();
+    auto & newPoints = f_newX0->beginEdit();
+    auto & newTriangles = f_triangles->beginEdit();
 
     typename VecCoord::const_iterator cloudPointsIt;
 
