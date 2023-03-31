@@ -21,22 +21,23 @@
 ******************************************************************************/
 #pragma once
 
-#include <ros2/flow/model/Base.h>
-#include <ros2/flow/model/TaskNode.h>
-#include <ros2/flow/type/FileName.h>
-#include <ros2/flow/type/Quat.h>
-#include <ros2/flow/type/vector.h>
+#include <assist/core/model/Base.h>
+#include <assist/core/model/TaskNode.h>
+#include <assist/core/type/FileName.h>
+#include <assist/core/type/Quat.h>
+#include <assist/core/type/vector.h>
 
-namespace ros2::cgal
+
+namespace assist::cgal
 {
 
-
-class Refine2DMesh : public flow::TaskNode
+class TriangularConvexHull3D : public core::TaskNode
 {
 public:
 
     typedef double Real;
     typedef Vec3d Point;
+    typedef Vec3d Vec3;
     typedef Vec3d Coord;
     typedef typename std::vector<Coord> VecCoord;
     typedef typename std::vector<Real> VecReal;
@@ -52,42 +53,19 @@ public:
     typedef typename std::vector<Quad> SeqQuads;
     typedef typename std::vector<Tetra> SeqTetrahedra;
 
-
 public:
-	Refine2DMesh();
-	virtual ~Refine2DMesh() = default;
+    TriangularConvexHull3D();
+    virtual ~TriangularConvexHull3D() = default;
 
     virtual void execute() override;
 
-    //    void draw(const sofa::core::visual::VisualParams*) override;
-
-
     //Inputs
-    flow::DataLinkIn<VecCoord> d_points;
-    flow::DataLinkIn<SeqEdges> d_edges;
-    flow::DataLinkIn<VecReal> d_edgesData1;
-    flow::DataLinkIn<VecReal> d_edgesData2;
-    flow::DataLinkIn<VecCoord> d_seedPoints;
-    flow::DataLinkIn<VecCoord> d_regionPoints;
+    core::DataLinkIn<VecCoord> f_X0; ///< Rest position coordinates of the degrees of freedom
 
     //Outputs
-    flow::DataLinkOut<VecCoord> d_newPoints;
-    flow::DataLinkOut<SeqTriangles> d_newTriangles;
-    flow::DataLinkOut<SeqEdges> d_newEdges;
-    flow::DataLinkOut<VecReal> d_newEdgesData1;
-    flow::DataLinkOut<VecReal> d_newEdgesData2;
-    flow::DataLinkOut<std::vector<int> > d_trianglesRegion;
-    flow::DataLinkOut<std::vector<PointID> > d_newBdPoints;
-
-    //Parameters
-	flow::Params<double>  p_sizeCriteria;
-	flow::Params<double> p_shapeCriteria;
-    flow::Params<bool> p_viewSeedPoints;
-    flow::Params<bool> p_viewRegionPoints;
-    flow::Params<bool> p_useInteriorPoints;
-
-
+    core::DataLinkOut<VecCoord> f_newX0; ///< New Rest position coordinates
+    core::DataLinkOut<SeqTriangles> f_triangles; ///< List of triangles
 };
 
-
 } //cgal
+

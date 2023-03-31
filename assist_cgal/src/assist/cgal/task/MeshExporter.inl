@@ -1,10 +1,10 @@
 #pragma once
 
-#include <ros2/cgal/MeshExporter.h>
+#include <assist/cgal/task/MeshExporter.h>
 #include <iomanip>
 #include <fstream>
 
-namespace ros2::cgal
+namespace assist::cgal
 {
 
 MeshExporter::MeshExporter()
@@ -17,12 +17,12 @@ MeshExporter::MeshExporter()
     , d_tetras( initLink(&d_tetras,  "tetras", "write tetra topology"))
     , d_hexas( initLink(&d_hexas,  "hexas", "write hexa topology"))
 {
-	d_position.addOption(flow::LinkOption::REQUIRED);
-	d_edges.addOption(flow::LinkOption::AT_LEAST_ONE);
-	d_triangles.addOption(flow::LinkOption::AT_LEAST_ONE);
-	d_quads.addOption(flow::LinkOption::AT_LEAST_ONE);
-	d_tetras.addOption(flow::LinkOption::AT_LEAST_ONE);
-	d_hexas.addOption(flow::LinkOption::AT_LEAST_ONE);
+	d_position.addOption(core::LinkOption::REQUIRED);
+	d_edges.addOption(core::LinkOption::AT_LEAST_ONE);
+	d_triangles.addOption(core::LinkOption::AT_LEAST_ONE);
+	d_quads.addOption(core::LinkOption::AT_LEAST_ONE);
+	d_tetras.addOption(core::LinkOption::AT_LEAST_ONE);
+	d_hexas.addOption(core::LinkOption::AT_LEAST_ONE);
 }
 
 

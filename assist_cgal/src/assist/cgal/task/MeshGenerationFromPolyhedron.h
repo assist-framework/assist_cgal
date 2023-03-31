@@ -23,22 +23,22 @@
 
 #define CGAL_MESH_3_VERBOSE 0
 
-#include <ros2/flow/model/Base.h>
-#include <ros2/flow/model/TaskNode.h>
-#include <ros2/flow/type/FileName.h>
-#include <ros2/flow/type/Quat.h>
+#include <assist/core/model/Base.h>
+#include <assist/core/model/TaskNode.h>
+#include <assist/core/type/FileName.h>
+#include <assist/core/type/Quat.h>
 
 #include <CGAL/version.h>
 
 #include <CGAL/Polyhedron_3.h>
 #include <CGAL/Polyhedron_incremental_builder_3.h>
-#include <ros2/flow/type/vector.h>
+#include <assist/core/type/vector.h>
 
 
-namespace ros2::cgal
+namespace assist::cgal
 {
 
-class MeshGenerationFromPolyhedron : public flow::TaskNode
+class MeshGenerationFromPolyhedron : public core::TaskNode
 {
 public:
 
@@ -64,36 +64,36 @@ public:
 
 
     //Inputs
-    flow::DataLinkIn<VecCoord> f_X0; ///< Rest position coordinates of the degrees of freedom
-    flow::DataLinkIn<SeqTriangles> f_triangles; ///< List of triangles
-    flow::DataLinkIn<SeqQuads> f_quads; ///< List of quads (if no triangles)
+    core::DataLinkIn<VecCoord> f_X0; ///< Rest position coordinates of the degrees of freedom
+    core::DataLinkIn<SeqTriangles> f_triangles; ///< List of triangles
+    core::DataLinkIn<SeqQuads> f_quads; ///< List of quads (if no triangles)
 
     //Outputs
-    flow::DataLinkOut<VecCoord> f_newX0; ///< New Rest position coordinates from the tetrahedral generation
-    flow::DataLinkOut<SeqTetrahedra> f_tetrahedra; ///< List of tetrahedra
+    core::DataLinkOut<VecCoord> f_newX0; ///< New Rest position coordinates from the tetrahedral generation
+    core::DataLinkOut<SeqTetrahedra> f_tetrahedra; ///< List of tetrahedra
 
     //Parameters
-    flow::Params<double> facetAngle; ///< Lower bound for the angle in degrees of the surface mesh facets
-    flow::Params<bool> frozen; ///< true to prohibit recomputations of the mesh
-    flow::Params<double> facetSize; ///< Uniform upper bound for the radius of the surface Delaunay balls
-    flow::Params<double> facetApproximation; ///< Upper bound for the center-center distances of the surface mesh facets
-    flow::Params<double> cellRatio; ///< Upper bound for the radius-edge ratio of the tetrahedra
-    flow::Params<double> cellSize; ///< Uniform upper bound for the circumradii of the tetrahedra in the mesh
+    core::Params<double> facetAngle; ///< Lower bound for the angle in degrees of the surface mesh facets
+    core::Params<bool> frozen; ///< true to prohibit recomputations of the mesh
+    core::Params<double> facetSize; ///< Uniform upper bound for the radius of the surface Delaunay balls
+    core::Params<double> facetApproximation; ///< Upper bound for the center-center distances of the surface mesh facets
+    core::Params<double> cellRatio; ///< Upper bound for the radius-edge ratio of the tetrahedra
+    core::Params<double> cellSize; ///< Uniform upper bound for the circumradii of the tetrahedra in the mesh
 #if CGAL_VERSION_NR >= CGAL_VERSION_NUMBER(3,8,0)
-    flow::Params<double> sharpEdgeAngle; ///< Threshold angle to detect sharp edges in input surface (activated with CGAL 3.8+ if sharpEdgeSize > 0)
-    flow::Params<double> sharpEdgeSize; ///< Meshing size for sharp feature edges (activated with CGAL 3.8+ if sharpEdgeSize > 0)
+    core::Params<double> sharpEdgeAngle; ///< Threshold angle to detect sharp edges in input surface (activated with CGAL 3.8+ if sharpEdgeSize > 0)
+    core::Params<double> sharpEdgeSize; ///< Meshing size for sharp feature edges (activated with CGAL 3.8+ if sharpEdgeSize > 0)
 #endif
-    flow::Params<bool> odt; ///< activate odt optimization
-    flow::Params<bool> lloyd; ///< activate lloyd optimization
-    flow::Params<bool> perturb; ///< activate perturb optimization
-    flow::Params<bool> exude; ///< activate exude optimization
-    flow::Params<int> odt_max_it; ///< odt max iteration number
-    flow::Params<int> lloyd_max_it; ///< lloyd max iteration number
-    flow::Params<double> perturb_max_time; ///< perturb maxtime
-    flow::Params<double> exude_max_time; ///< exude max time
-    flow::Params<int> ordering; ///< output points and elements ordering (0 = none, 1 = longest bbox axis)
-    flow::Params<bool> constantMeshProcess; ///< deterministic choice of first point used in meshing process (true = constant output / false = variable output)
-    flow::Params<unsigned int> meshingSeed; ///< seed used when picking first point in meshing process
+    core::Params<bool> odt; ///< activate odt optimization
+    core::Params<bool> lloyd; ///< activate lloyd optimization
+    core::Params<bool> perturb; ///< activate perturb optimization
+    core::Params<bool> exude; ///< activate exude optimization
+    core::Params<int> odt_max_it; ///< odt max iteration number
+    core::Params<int> lloyd_max_it; ///< lloyd max iteration number
+    core::Params<double> perturb_max_time; ///< perturb maxtime
+    core::Params<double> exude_max_time; ///< exude max time
+    core::Params<int> ordering; ///< output points and elements ordering (0 = none, 1 = longest bbox axis)
+    core::Params<bool> constantMeshProcess; ///< deterministic choice of first point used in meshing process (true = constant output / false = variable output)
+    core::Params<unsigned int> meshingSeed; ///< seed used when picking first point in meshing process
 
 //    // Display
 //    sofa::core::objectmodel::Data<bool> drawTetras; ///< display generated tetra mesh

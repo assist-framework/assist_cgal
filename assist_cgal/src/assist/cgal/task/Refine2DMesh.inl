@@ -21,7 +21,7 @@
 ******************************************************************************/
 #pragma once
 
-#include <ros2/cgal/Refine2DMesh.h>
+#include <assist/cgal/task/Refine2DMesh.h>
 
 
 #define CGAL_MESH_2_VERBOSE
@@ -43,7 +43,7 @@
 struct K: public CGAL::Exact_predicates_inexact_constructions_kernel {};
 
 
-namespace ros2::cgal
+namespace assist::cgal
 {
     
     Refine2DMesh::Refine2DMesh()
@@ -66,20 +66,20 @@ namespace ros2::cgal
     , p_viewRegionPoints(initParams(&p_viewRegionPoints, false, "viewRegionPoints", "Display Region Points"))
 	, p_useInteriorPoints( initParams (&p_useInteriorPoints, true, "useInteriorPoints", "should inputs points not on boundaries be input to the meshing algorithm"))
     {
-		d_points.setOption(flow::LinkOption::REQUIRED);
-		d_edges.setOption(flow::LinkOption::REQUIRED);
-		d_edgesData1.setOption(flow::LinkOption::REQUIRED);
-		d_edgesData2.setOption(flow::LinkOption::REQUIRED);
-		d_seedPoints.setOption(flow::LinkOption::REQUIRED);
-		d_regionPoints.setOption(flow::LinkOption::REQUIRED);
+		d_points.setOption(core::LinkOption::REQUIRED);
+		d_edges.setOption(core::LinkOption::REQUIRED);
+		d_edgesData1.setOption(core::LinkOption::REQUIRED);
+		d_edgesData2.setOption(core::LinkOption::REQUIRED);
+		d_seedPoints.setOption(core::LinkOption::REQUIRED);
+		d_regionPoints.setOption(core::LinkOption::REQUIRED);
 
-		d_newPoints.setOption(flow::LinkOption::REQUIRED);
-		d_newTriangles.setOption(flow::LinkOption::REQUIRED);
-		d_newEdges.setOption(flow::LinkOption::REQUIRED);
-		d_newEdgesData1.setOption(flow::LinkOption::REQUIRED);
-		d_newEdgesData2.setOption(flow::LinkOption::REQUIRED);
-		d_trianglesRegion.setOption(flow::LinkOption::REQUIRED);
-		d_newBdPoints.setOption(flow::LinkOption::REQUIRED);
+		d_newPoints.setOption(core::LinkOption::REQUIRED);
+		d_newTriangles.setOption(core::LinkOption::REQUIRED);
+		d_newEdges.setOption(core::LinkOption::REQUIRED);
+		d_newEdgesData1.setOption(core::LinkOption::REQUIRED);
+		d_newEdgesData2.setOption(core::LinkOption::REQUIRED);
+		d_trianglesRegion.setOption(core::LinkOption::REQUIRED);
+		d_newBdPoints.setOption(core::LinkOption::REQUIRED);
 
 		p_useInteriorPoints.addCallback([=](){notify_link();});
 

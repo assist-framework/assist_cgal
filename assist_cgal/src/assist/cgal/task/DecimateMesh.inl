@@ -21,14 +21,14 @@
 ******************************************************************************/
 #pragma once
 
-#include <ros2/cgal/DecimateMesh.h>
-#include <ros2/flow/type/vector.h>
+#include <assist/cgal/task/DecimateMesh.h>
+#include <assist/core/type/vector.h>
 #include <iostream>
 #include <fstream>
 
 
 
-namespace ros2::cgal
+namespace assist::cgal
 {
 
 DecimateMesh::DecimateMesh()
@@ -42,13 +42,13 @@ DecimateMesh::DecimateMesh()
 {
 
     //Input
-    d_inVertices.setOption(flow::LinkOption::REQUIRED);
-    d_inTriangles.setOption(flow::LinkOption::REQUIRED);
+    d_inVertices.setOption(core::LinkOption::REQUIRED);
+    d_inTriangles.setOption(core::LinkOption::REQUIRED);
 
     //Output
-    d_outVertices.setOption(flow::LinkOption::REQUIRED);
-    d_outTriangles.setOption(flow::LinkOption::REQUIRED);
-    d_outNormals.setOption(flow::LinkOption::REQUIRED);
+    d_outVertices.setOption(core::LinkOption::REQUIRED);
+    d_outTriangles.setOption(core::LinkOption::REQUIRED);
+    d_outNormals.setOption(core::LinkOption::REQUIRED);
 
     //Params
     d_edgesTarget.addCallback([=](){notify_link();});

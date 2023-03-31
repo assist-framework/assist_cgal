@@ -23,17 +23,17 @@
 #include <CGAL/Exact_predicates_inexact_constructions_kernel.h>
 #include <CGAL/edge_aware_upsample_point_set.h>
 
-#include <ros2/cgal/UpsamplePointCloud.h>
-#include <ros2/flow/ObjectFactory.h>
+#include <assist/cgal/task/UpsamplePointCloud.h>
+#include <assist/core/ObjectFactory.h>
 
-namespace ros2::cgal {
+namespace assist::cgal {
 
-    int UpsamplePointCloudClass = flow::RegisterObject("UpsamplePointCloud")
+    int UpsamplePointCloudClass = core::RegisterObject("UpsamplePointCloud")
             .add<UpsamplePointCloud>();
 
 }
 
-namespace ros2::cgal
+namespace assist::cgal
 {
 
 
@@ -55,10 +55,10 @@ UpsamplePointCloud::UpsamplePointCloud()
 
     
 
-    d_positionsIn.setOption(flow::LinkOption::REQUIRED);
-    d_normalsIn.setOption(flow::LinkOption::REQUIRED);
-    d_positionsOut.setOption(flow::LinkOption::REQUIRED);
-    d_normalsOut.setOption(flow::LinkOption::REQUIRED);
+    d_positionsIn.setOption(core::LinkOption::REQUIRED);
+    d_normalsIn.setOption(core::LinkOption::REQUIRED);
+    d_positionsOut.setOption(core::LinkOption::REQUIRED);
+    d_normalsOut.setOption(core::LinkOption::REQUIRED);
 }
 
 

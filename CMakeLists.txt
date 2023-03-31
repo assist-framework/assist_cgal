@@ -1,3 +1,3 @@
-add_subdirectory(ros2_cgal_task)
+add_subdirectory(assist_cgal)
 
 

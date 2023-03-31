@@ -21,20 +21,20 @@
 ******************************************************************************/
 #pragma once
 
-#include <ros2/flow/model/Base.h>
-#include <ros2/flow/model/TaskNode.h>
-#include <ros2/flow/type/FileName.h>
-#include <ros2/flow/type/Quat.h>
-#include <ros2/flow/type/vector.h>
+#include <assist/core/model/Base.h>
+#include <assist/core/model/TaskNode.h>
+#include <assist/core/type/FileName.h>
+#include <assist/core/type/Quat.h>
+#include <assist/core/type/vector.h>
 
-namespace ros2::cgal
+namespace assist::cgal
 {
 
 ///
 /// \brief The UpsamplePointCloud class generates a denser point cloud from an input point cloud
 /// More info here: https://doc.cgal.org/latest/Point_set_processing_3/index.html#Point_set_processing_3Upsampling
 ///
-class UpsamplePointCloud : public flow::TaskNode
+class UpsamplePointCloud : public core::TaskNode
 {
 public:
 
@@ -64,12 +64,12 @@ public:
 
 
     //Inputs
-    flow::DataLinkIn<VecCoord> d_positionsIn; ///< Input point cloud positions
-    flow::DataLinkIn<VecCoord> d_normalsIn; ///< Input point cloud normals
+    core::DataLinkIn<VecCoord> d_positionsIn; ///< Input point cloud positions
+    core::DataLinkIn<VecCoord> d_normalsIn; ///< Input point cloud normals
 
     //Outputs
-    flow::DataLinkOut<VecCoord> d_positionsOut; ///< Output denser point cloud positions
-    flow::DataLinkOut<VecCoord> d_normalsOut; ///< Output normals of denser point cloud positions
+    core::DataLinkOut<VecCoord> d_positionsOut; ///< Output denser point cloud positions
+    core::DataLinkOut<VecCoord> d_normalsOut; ///< Output normals of denser point cloud positions
 };
 
 } //cgal

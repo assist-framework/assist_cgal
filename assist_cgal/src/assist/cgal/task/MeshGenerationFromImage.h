@@ -21,12 +21,12 @@
 ******************************************************************************/
 #pragma once
 
-#include <ros2/flow/model/Base.h>
-#include <ros2/flow/model/TaskNode.h>
-#include <ros2/flow/type/FileName.h>
-#include <ros2/flow/type/Quat.h>
-#include <ros2/image/ImageData.h>
-#include <ros2/image/ImageTransform.h>
+#include <assist/core/model/Base.h>
+#include <assist/core/model/TaskNode.h>
+#include <assist/core/type/FileName.h>
+#include <assist/core/type/Quat.h>
+#include <assist/image/data/ImageData.h>
+#include <assist/image/data/ImageTransform.h>
 //#include <ros2/cimg/CImgData.h>
 
 #include <CGAL/version.h>
@@ -40,18 +40,18 @@
 #include <CGAL/refine_mesh_3.h>
 #include <CGAL/Image_3.h>
 #include <CGAL/Weighted_point_3.h>
-#include <ros2/flow/type/vector.h>
+#include <assist/core/type/vector.h>
 
 //CGAL
 typedef CGAL::Exact_predicates_inexact_constructions_kernel K;
 
-namespace ros2::cgal
+namespace assist::cgal
 {
 
-using namespace ros2::image;
+using namespace assist::image;
 
 
-class MeshGenerationFromImage : public flow::TaskNode
+class MeshGenerationFromImage : public core::TaskNode
 {
 
 public:
@@ -94,36 +94,36 @@ public:
 
 
     //Inputs
-    flow::DataLinkIn< image::BaseImageData>   d_image; ///< image input
-    flow::DataLinkIn< image::ImageTransform > d_transform; ///< 12-param vector for trans, rot, scale, ...
-    flow::DataLinkIn<std::vector<Vec3d>>      d_features; ///< features (1D) that will be preserved in the mesh
+    core::DataLinkIn< image::BaseImageData>   d_image; ///< image input
+    core::DataLinkIn< image::ImageTransform > d_transform; ///< 12-param vector for trans, rot, scale, ...
+    core::DataLinkIn<std::vector<Vec3d>>      d_features; ///< features (1D) that will be preserved in the mesh
 
     //Outputs
-    flow::DataLinkOut<std::vector<Vec3d> >   d_newX0; ///< New Rest position coordinates from the tetrahedral generation
-    flow::DataLinkOut<std::vector<Vec4u> >   d_tetrahedra; ///< List of tetrahedra
-    flow::DataLinkOut<std::vector<int> >     d_tetraDomain; ///< domain of each tetrahedron
-    flow::DataLinkOut<std::vector<double> >  d_outputCellData; ///< Output cell data
-    flow::DataLinkOut< std::vector<int> >    d_label; ///< label to be resized to a specific cellSize
-    flow::DataLinkOut< std::vector<double> > d_labelCellSize; ///< Uniform upper bound for the circumradii of the tetrahedra in the mesh by label
-    flow::DataLinkOut< std::vector<double> > d_labelCellData; ///< 1D cell data by label
+    core::DataLinkOut<std::vector<Vec3d> >   d_newX0; ///< New Rest position coordinates from the tetrahedral generation
+    core::DataLinkOut<std::vector<Vec4u> >   d_tetrahedra; ///< List of tetrahedra
+    core::DataLinkOut<std::vector<int> >     d_tetraDomain; ///< domain of each tetrahedron
+    core::DataLinkOut<std::vector<double> >  d_outputCellData; ///< Output cell data
+    core::DataLinkOut< std::vector<int> >    d_label; ///< label to be resized to a specific cellSize
+    core::DataLinkOut< std::vector<double> > d_labelCellSize; ///< Uniform upper bound for the circumradii of the tetrahedra in the mesh by label
+    core::DataLinkOut< std::vector<double> > d_labelCellData; ///< 1D cell data by label
 
     //Parameters
-    flow::Params<double> d_edgeSize; ///< Edge size criterium (needed for polyline features
-    flow::Params<double> d_facetAngle; ///< Lower bound for the angle in degrees of the surface mesh facets
-    flow::Params<double> d_facetSize; ///< Uniform upper bound for the radius of the surface Delaunay balls
-    flow::Params<double> d_facetApproximation; ///< Upper bound for the center-center distances of the surface mesh facets
-    flow::Params<double> d_cellRatio; ///< Upper bound for the radius-edge ratio of the tetrahedra
-    flow::Params<double> d_cellSize; ///< Uniform upper bound for the circumradii of the tetrahedra in the mesh
-    flow::Params<bool> d_odt; ///< activate odt optimization
-    flow::Params<bool> d_lloyd; ///< activate lloyd optimization
-    flow::Params<bool> d_perturb; ///< activate perturb optimization
-    flow::Params<bool> d_exude; ///< activate exude optimization
-    flow::Params<int> d_odtMaxIt; ///< odt max iteration number
-    flow::Params<int> d_lloydMaxIt; ///< lloyd max iteration number
-    flow::Params<double> d_perturbMaxTime; ///< perturb maxtime
-    flow::Params<double> d_exudeMaxTime; ///< exude max time
-    flow::Params<int> d_ordering; ///< Output points and elements ordering (0 = none, 1 = longest bbox axis)
-    flow::Params<bool> d_frozen; ///< true to prohibit recomputations of the mesh
+    core::Params<double> d_edgeSize; ///< Edge size criterium (needed for polyline features
+    core::Params<double> d_facetAngle; ///< Lower bound for the angle in degrees of the surface mesh facets
+    core::Params<double> d_facetSize; ///< Uniform upper bound for the radius of the surface Delaunay balls
+    core::Params<double> d_facetApproximation; ///< Upper bound for the center-center distances of the surface mesh facets
+    core::Params<double> d_cellRatio; ///< Upper bound for the radius-edge ratio of the tetrahedra
+    core::Params<double> d_cellSize; ///< Uniform upper bound for the circumradii of the tetrahedra in the mesh
+    core::Params<bool> d_odt; ///< activate odt optimization
+    core::Params<bool> d_lloyd; ///< activate lloyd optimization
+    core::Params<bool> d_perturb; ///< activate perturb optimization
+    core::Params<bool> d_exude; ///< activate exude optimization
+    core::Params<int> d_odtMaxIt; ///< odt max iteration number
+    core::Params<int> d_lloydMaxIt; ///< lloyd max iteration number
+    core::Params<double> d_perturbMaxTime; ///< perturb maxtime
+    core::Params<double> d_exudeMaxTime; ///< exude max time
+    core::Params<int> d_ordering; ///< Output points and elements ordering (0 = none, 1 = longest bbox axis)
+    core::Params<bool> d_frozen; ///< true to prohibit recomputations of the mesh
 
 
     // Display

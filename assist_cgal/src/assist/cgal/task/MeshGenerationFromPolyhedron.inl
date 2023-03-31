@@ -21,7 +21,7 @@
 ******************************************************************************/
 #pragma once
 
-#include <ros2/cgal/MeshGenerationFromPolyhedron.h>
+#include <assist/cgal/task/MeshGenerationFromPolyhedron.h>
 
 #if CGAL_VERSION_NR <= CGAL_VERSION_NUMBER(4,9,1)
 #include <CGAL/AABB_intersections.h>
@@ -53,7 +53,7 @@ typedef CGAL::Exact_predicates_inexact_constructions_kernel K;
 using namespace CGAL::parameters;
 #endif
 
-namespace ros2::cgal
+namespace assist::cgal
 {
 
 MeshGenerationFromPolyhedron::MeshGenerationFromPolyhedron()
@@ -86,12 +86,12 @@ MeshGenerationFromPolyhedron::MeshGenerationFromPolyhedron()
 //    , drawTetras(initData(&drawTetras, false, "drawTetras", "display generated tetra mesh"))
 //    , drawSurface(initData(&drawSurface, false, "drawSurface", "display input surface mesh"))
 {
-    f_X0.setOption(flow::LinkOption::REQUIRED);
-    f_triangles.setOption(flow::LinkOption::AT_LEAST_ONE);
-    f_quads.setOption(flow::LinkOption::AT_LEAST_ONE);
+    f_X0.setOption(core::LinkOption::REQUIRED);
+    f_triangles.setOption(core::LinkOption::AT_LEAST_ONE);
+    f_quads.setOption(core::LinkOption::AT_LEAST_ONE);
 
-    f_newX0.setOption(flow::LinkOption::REQUIRED);
-    f_tetrahedra.setOption(flow::LinkOption::REQUIRED);
+    f_newX0.setOption(core::LinkOption::REQUIRED);
+    f_tetrahedra.setOption(core::LinkOption::REQUIRED);
 }
 
 template<class T1, class T2> bool compare_pair_first(const std::pair<T1,T2>& e1, const std::pair<T1,T2>& e2)

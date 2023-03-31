@@ -21,7 +21,7 @@
 ******************************************************************************/
 #pragma once
 
-#include <ros2/cgal/TriangularConvexHull3D.h>
+#include <assist/cgal/task/TriangularConvexHull3D.h>
 
 #include <CGAL/Exact_predicates_inexact_constructions_kernel.h>
 #include <CGAL/point_generators_3.h>
@@ -32,7 +32,7 @@
 
 
 
-namespace ros2::cgal
+namespace assist::cgal
 {
 
 typedef CGAL::Exact_predicates_inexact_constructions_kernel  K;
@@ -55,10 +55,10 @@ TriangularConvexHull3D::TriangularConvexHull3D()
     , f_newX0( initLink (&f_newX0, "outputPoints", "New Rest position coordinates") )
     , f_triangles(initLink(&f_triangles, "outputTriangles", "List of triangles"))
 {
-	f_X0.setOption(flow::LinkOption::REQUIRED);
+	f_X0.setOption(core::LinkOption::REQUIRED);
 
-	f_newX0.setOption(flow::LinkOption::REQUIRED);
-	f_triangles.setOption(flow::LinkOption::REQUIRED);
+	f_newX0.setOption(core::LinkOption::REQUIRED);
+	f_triangles.setOption(core::LinkOption::REQUIRED);
 }
 
 

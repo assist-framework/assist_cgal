@@ -21,10 +21,10 @@
 ******************************************************************************/
 #pragma once
 
-#include <ros2/flow/model/Base.h>
-#include <ros2/flow/model/TaskNode.h>
-#include <ros2/flow/type/FileName.h>
-#include <ros2/flow/type/Quat.h>
+#include <assist/core/model/Base.h>
+#include <assist/core/model/TaskNode.h>
+#include <assist/core/type/FileName.h>
+#include <assist/core/type/Quat.h>
 
 #include <CGAL/Simple_cartesian.h>
 #include <CGAL/Polyhedron_3.h>
@@ -44,10 +44,10 @@
 namespace SMS = CGAL::Surface_mesh_simplification ;
 
 
-namespace ros2::cgal
+namespace assist::cgal
 {
 
-class DecimateMesh : public flow::TaskNode
+class DecimateMesh : public core::TaskNode
 {
 public:
     typedef CGAL::Simple_cartesian<double> Kernel;
@@ -92,17 +92,17 @@ public:
 
 
     //Inputs
-    flow::DataLinkIn<VecCoord> d_inVertices; ///< List of vertices
-    flow::DataLinkIn<SeqTriangles> d_inTriangles; ///< List of triangles
+    core::DataLinkIn<VecCoord> d_inVertices; ///< List of vertices
+    core::DataLinkIn<SeqTriangles> d_inTriangles; ///< List of triangles
 
     // Outputs
-    flow::DataLinkOut<VecCoord> d_outVertices; ///< New vertices after decimation
-    flow::DataLinkOut<SeqTriangles> d_outTriangles; ///< New triangles after decimation
-    flow::DataLinkOut< std::vector<Vec3> > d_outNormals; ///< New normals after decimation
+    core::DataLinkOut<VecCoord> d_outVertices; ///< New vertices after decimation
+    core::DataLinkOut<SeqTriangles> d_outTriangles; ///< New triangles after decimation
+    core::DataLinkOut< std::vector<Vec3> > d_outNormals; ///< New normals after decimation
 
     // Parameters
-    flow::Params<int> d_edgesTarget; ///< Desired number of edges after simplification
-    flow::Params<float> d_edgesRatio; ///< Ratio between the number of edges and number of initial edges
+    core::Params<int> d_edgesTarget; ///< Desired number of edges after simplification
+    core::Params<float> d_edgesRatio; ///< Ratio between the number of edges and number of initial edges
 
 
 };

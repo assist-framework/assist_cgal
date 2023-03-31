@@ -1,6 +1,6 @@
 #pragma once
 
-#include <ros2/cgal/MeshGenerationFromImage.h>
+#include <assist/cgal/task/MeshGenerationFromImage.h>
 
 
 #define SQR(X)   ((X)*(X))
@@ -9,7 +9,7 @@
 using namespace CGAL::parameters;
 #endif
 
-namespace ros2::cgal
+namespace assist::cgal
 {
 
 
@@ -42,17 +42,17 @@ MeshGenerationFromImage::MeshGenerationFromImage()
     , d_ordering(initParams(&d_ordering, 0, "ordering", "Output points and elements ordering (0 = none, 1 = longest bbox axis)"))
 //    , d_drawTetras(initData(&d_drawTetras, false, "drawTetras", "display generated tetra mesh"))
 {
-    d_image.setOption(flow::LinkOption::REQUIRED);
-    d_transform.setOption(flow::LinkOption::REQUIRED|flow::LinkOption::NO_CALLBACK);
-    d_features.setOption(flow::LinkOption::REQUIRED|flow::LinkOption::NO_CALLBACK);
+    d_image.setOption(core::LinkOption::REQUIRED);
+    d_transform.setOption(core::LinkOption::REQUIRED|core::LinkOption::NO_CALLBACK);
+    d_features.setOption(core::LinkOption::REQUIRED|core::LinkOption::NO_CALLBACK);
     
-    d_newX0.setOption(flow::LinkOption::REQUIRED); ///< N
-    d_tetrahedra.setOption(flow::LinkOption::REQUIRED); 
-    d_tetraDomain.setOption(flow::LinkOption::REQUIRED);
-    d_outputCellData.setOption(flow::LinkOption::REQUIRED);
-    d_label.setOption(flow::LinkOption::REQUIRED); 
-    d_labelCellSize.setOption(flow::LinkOption::REQUIRED);
-    d_labelCellData.setOption(flow::LinkOption::REQUIRED);
+    d_newX0.setOption(core::LinkOption::REQUIRED); ///< N
+    d_tetrahedra.setOption(core::LinkOption::REQUIRED);
+    d_tetraDomain.setOption(core::LinkOption::REQUIRED);
+    d_outputCellData.setOption(core::LinkOption::REQUIRED);
+    d_label.setOption(core::LinkOption::REQUIRED);
+    d_labelCellSize.setOption(core::LinkOption::REQUIRED);
+    d_labelCellData.setOption(core::LinkOption::REQUIRED);
 
 }
 
