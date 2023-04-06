@@ -38,6 +38,7 @@
 // Stop-condition policy
 #include <CGAL/Surface_mesh_simplification/Policies/Edge_collapse/Count_stop_predicate.h>
 #include <CGAL/Surface_mesh_simplification/Policies/Edge_collapse/Count_ratio_stop_predicate.h>
+#include <assist/core/model/TaskPolicy.h>
 
 
 
@@ -80,7 +81,7 @@ public:
     virtual ~DecimateMesh() = default;
 
 
-    virtual void execute() override;
+    virtual void execute();
 
 
     void computeNormals();
@@ -103,6 +104,7 @@ public:
     // Parameters
     core::Params<int> d_edgesTarget; ///< Desired number of edges after simplification
     core::Params<float> d_edgesRatio; ///< Ratio between the number of edges and number of initial edges
+    core::TaskNode::LocalTask::SPtr m_task;
 
 
 };

@@ -86,12 +86,9 @@ MeshGenerationFromPolyhedron::MeshGenerationFromPolyhedron()
 //    , drawTetras(initData(&drawTetras, false, "drawTetras", "display generated tetra mesh"))
 //    , drawSurface(initData(&drawSurface, false, "drawSurface", "display input surface mesh"))
 {
-    f_X0.setOption(core::LinkOption::REQUIRED);
-    f_triangles.setOption(core::LinkOption::AT_LEAST_ONE);
-    f_quads.setOption(core::LinkOption::AT_LEAST_ONE);
 
-    f_newX0.setOption(core::LinkOption::REQUIRED);
-    f_tetrahedra.setOption(core::LinkOption::REQUIRED);
+    installTask({&f_X0, &f_triangles, &f_quads}, std::bind(&MeshGenerationFromPolyhedron::execute, this))
+            .setPolicy<core::TaskPolicy_Required>(std::list<core::BaseDataLink *>{&f_X0, &f_newX0, &f_tetrahedra});
 }
 
 template<class T1, class T2> bool compare_pair_first(const std::pair<T1,T2>& e1, const std::pair<T1,T2>& e2)

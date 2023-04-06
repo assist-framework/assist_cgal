@@ -26,6 +26,7 @@
 #include <iostream>
 #include <fstream>
 
+#include <assist/core/model/TaskPolicy.h>
 
 
 namespace assist::cgal
@@ -41,18 +42,13 @@ DecimateMesh::DecimateMesh()
     , d_outNormals(initLink(&d_outNormals, "outputNormals", "New normals after decimation") )
 {
 
-    //Input
-    d_inVertices.setOption(core::LinkOption::REQUIRED);
-    d_inTriangles.setOption(core::LinkOption::REQUIRED);
+    m_task =  installTask({ }, std::bind(&DecimateMesh::execute,this))
+            .setPolicy<core::TaskPolicy_Required>(std::list<core::BaseDataLink*>{&d_inVertices,&d_inTriangles,&d_outVertices,&d_outTriangles,&d_outNormals});
 
-    //Output
-    d_outVertices.setOption(core::LinkOption::REQUIRED);
-    d_outTriangles.setOption(core::LinkOption::REQUIRED);
-    d_outNormals.setOption(core::LinkOption::REQUIRED);
 
     //Params
-    d_edgesTarget.addCallback([=](){notify_link();});
-    d_edgesRatio.addCallback([=](){notify_link();});
+    d_edgesTarget.addCallback([=](){m_task.execute();});
+    d_edgesRatio.addCallback([=](){m_task.execute();});
 }
 
 

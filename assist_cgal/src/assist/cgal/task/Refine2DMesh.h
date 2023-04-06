@@ -26,6 +26,7 @@
 #include <assist/core/type/FileName.h>
 #include <assist/core/type/Quat.h>
 #include <assist/core/type/vector.h>
+#include <assist/core/model/TaskPolicy.h>
 
 namespace assist::cgal
 {
@@ -57,7 +58,7 @@ public:
 	Refine2DMesh();
 	virtual ~Refine2DMesh() = default;
 
-    virtual void execute() override;
+    virtual void execute();
 
     //    void draw(const sofa::core::visual::VisualParams*) override;
 
@@ -86,6 +87,7 @@ public:
     core::Params<bool> p_viewRegionPoints;
     core::Params<bool> p_useInteriorPoints;
 
+    core::TaskNode::LocalTask::SPtr m_task;
 
 };
 

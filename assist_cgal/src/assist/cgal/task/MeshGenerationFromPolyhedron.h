@@ -33,6 +33,7 @@
 #include <CGAL/Polyhedron_3.h>
 #include <CGAL/Polyhedron_incremental_builder_3.h>
 #include <assist/core/type/vector.h>
+#include <assist/core/model/TaskPolicy.h>
 
 
 namespace assist::cgal
@@ -59,7 +60,7 @@ public:
     MeshGenerationFromPolyhedron();
     virtual ~MeshGenerationFromPolyhedron() = default ;
 
-    virtual void execute() override;
+    virtual void execute();
 
 
 

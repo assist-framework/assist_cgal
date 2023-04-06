@@ -17,12 +17,10 @@ MeshExporter::MeshExporter()
     , d_tetras( initLink(&d_tetras,  "tetras", "write tetra topology"))
     , d_hexas( initLink(&d_hexas,  "hexas", "write hexa topology"))
 {
-	d_position.addOption(core::LinkOption::REQUIRED);
-	d_edges.addOption(core::LinkOption::AT_LEAST_ONE);
-	d_triangles.addOption(core::LinkOption::AT_LEAST_ONE);
-	d_quads.addOption(core::LinkOption::AT_LEAST_ONE);
-	d_tetras.addOption(core::LinkOption::AT_LEAST_ONE);
-	d_hexas.addOption(core::LinkOption::AT_LEAST_ONE);
+
+    installTask({&d_position,&d_edges,&d_triangles,&d_quads,&d_tetras,&d_hexas }, std::bind(&MeshExporter::execute,this))
+            .setPolicy<core::TaskPolicy_Required>(std::list<core::BaseDataLink*>{&d_position});
+
 }
 
 

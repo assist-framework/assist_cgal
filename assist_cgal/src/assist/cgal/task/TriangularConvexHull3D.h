@@ -26,6 +26,7 @@
 #include <assist/core/type/FileName.h>
 #include <assist/core/type/Quat.h>
 #include <assist/core/type/vector.h>
+#include <assist/core/model/TaskPolicy.h>
 
 
 namespace assist::cgal
@@ -57,7 +58,7 @@ public:
     TriangularConvexHull3D();
     virtual ~TriangularConvexHull3D() = default;
 
-    virtual void execute() override;
+    virtual void execute();
 
     //Inputs
     core::DataLinkIn<VecCoord> f_X0; ///< Rest position coordinates of the degrees of freedom

@@ -55,10 +55,9 @@ TriangularConvexHull3D::TriangularConvexHull3D()
     , f_newX0( initLink (&f_newX0, "outputPoints", "New Rest position coordinates") )
     , f_triangles(initLink(&f_triangles, "outputTriangles", "List of triangles"))
 {
-	f_X0.setOption(core::LinkOption::REQUIRED);
-
-	f_newX0.setOption(core::LinkOption::REQUIRED);
-	f_triangles.setOption(core::LinkOption::REQUIRED);
+    installTask({&f_X0},
+                std::bind(&TriangularConvexHull3D::execute, this))
+            .setPolicy<core::TaskPolicy_Required>(std::list<core::BaseDataLink *>{&f_newX0,&f_triangles});
 }
 
 

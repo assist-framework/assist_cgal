@@ -53,12 +53,10 @@ UpsamplePointCloud::UpsamplePointCloud()
     , d_normalsOut(initLink (&d_normalsOut, "outputNormals", "Output normals of denser point cloud"))
 {
 
-    
-
-    d_positionsIn.setOption(core::LinkOption::REQUIRED);
-    d_normalsIn.setOption(core::LinkOption::REQUIRED);
-    d_positionsOut.setOption(core::LinkOption::REQUIRED);
-    d_normalsOut.setOption(core::LinkOption::REQUIRED);
+    installTask({&d_positionsIn, &d_normalsIn},
+                std::bind(&UpsamplePointCloud::execute, this))
+            .setPolicy<core::TaskPolicy_Required>(
+                    std::list<core::BaseDataLink *>{&d_positionsIn, &d_normalsIn, &d_positionsOut, &d_normalsOut});
 }
 
 

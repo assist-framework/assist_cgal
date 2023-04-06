@@ -66,22 +66,15 @@ namespace assist::cgal
     , p_viewRegionPoints(initParams(&p_viewRegionPoints, false, "viewRegionPoints", "Display Region Points"))
 	, p_useInteriorPoints( initParams (&p_useInteriorPoints, true, "useInteriorPoints", "should inputs points not on boundaries be input to the meshing algorithm"))
     {
-		d_points.setOption(core::LinkOption::REQUIRED);
-		d_edges.setOption(core::LinkOption::REQUIRED);
-		d_edgesData1.setOption(core::LinkOption::REQUIRED);
-		d_edgesData2.setOption(core::LinkOption::REQUIRED);
-		d_seedPoints.setOption(core::LinkOption::REQUIRED);
-		d_regionPoints.setOption(core::LinkOption::REQUIRED);
 
-		d_newPoints.setOption(core::LinkOption::REQUIRED);
-		d_newTriangles.setOption(core::LinkOption::REQUIRED);
-		d_newEdges.setOption(core::LinkOption::REQUIRED);
-		d_newEdgesData1.setOption(core::LinkOption::REQUIRED);
-		d_newEdgesData2.setOption(core::LinkOption::REQUIRED);
-		d_trianglesRegion.setOption(core::LinkOption::REQUIRED);
-		d_newBdPoints.setOption(core::LinkOption::REQUIRED);
-
-		p_useInteriorPoints.addCallback([=](){notify_link();});
+        m_task = installTask({&d_points, &d_edges, &d_edgesData1,&d_edgesData2, &d_seedPoints, &d_regionPoints},
+                             std::bind(&Refine2DMesh::execute, this))
+                .setPolicy<core::TaskPolicy_Required>(std::list<core::BaseDataLink *>{&d_points, &d_edges, &d_edgesData1,
+                                                                                      &d_edgesData2, &d_seedPoints, &d_regionPoints,
+                                                                                      &d_newPoints, &d_newTriangles, &d_newEdges,
+                                                                                      &d_newEdgesData1, &d_newEdgesData2, &d_trianglesRegion,
+                                                                                      &d_newBdPoints});
+		p_useInteriorPoints.addCallback([&](){m_task.execute();});
 
     }
     

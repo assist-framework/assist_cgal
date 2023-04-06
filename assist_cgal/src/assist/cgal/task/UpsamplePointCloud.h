@@ -26,6 +26,7 @@
 #include <assist/core/type/FileName.h>
 #include <assist/core/type/Quat.h>
 #include <assist/core/type/vector.h>
+#include <assist/core/model/TaskPolicy.h>
 
 namespace assist::cgal
 {
@@ -59,7 +60,7 @@ public:
     UpsamplePointCloud();
     virtual ~UpsamplePointCloud() = default;
 
-    virtual void execute() override;
+    virtual void execute();
 
 
 

@@ -9,6 +9,7 @@
 #include <assist/core/type/fixed_array.h>
 #include <assist/core/type/vector.h>
 
+#include <assist/core/model/TaskPolicy.h>
 
 namespace assist::cgal
 {
@@ -29,7 +30,7 @@ public:
     MeshExporter();
     ~MeshExporter() = default;
 
-    virtual void execute() override;
+    virtual void execute();
 
 
     void write() ;

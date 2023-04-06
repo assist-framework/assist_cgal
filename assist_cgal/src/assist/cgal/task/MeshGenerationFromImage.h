@@ -41,6 +41,7 @@
 #include <CGAL/Image_3.h>
 #include <CGAL/Weighted_point_3.h>
 #include <assist/core/type/vector.h>
+#include <assist/core/model/TaskPolicy.h>
 
 //CGAL
 typedef CGAL::Exact_predicates_inexact_constructions_kernel K;
@@ -90,7 +91,7 @@ public:
     MeshGenerationFromImage() ;
     virtual ~MeshGenerationFromImage() = default ;
 
-    virtual void execute() override;
+    virtual void execute();
 
 
     //Inputs
