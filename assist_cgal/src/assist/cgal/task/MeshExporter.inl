@@ -3,6 +3,7 @@
 #include <assist/cgal/task/MeshExporter.h>
 #include <iomanip>
 #include <fstream>
+#include <filesystem>
 
 namespace assist::cgal
 {
