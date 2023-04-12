@@ -56,7 +56,7 @@ UpsamplePointCloud::UpsamplePointCloud()
     installTask({&d_positionsIn, &d_normalsIn},
                 std::bind(&UpsamplePointCloud::execute, this))
             .setPolicy<core::TaskPolicy_Required>(
-                    std::list<core::BaseDataLink *>{&d_positionsIn, &d_normalsIn, &d_positionsOut, &d_normalsOut});
+                    std::list<core::BaseLink *>{&d_positionsIn, &d_normalsIn, &d_positionsOut, &d_normalsOut});
 }
 
 

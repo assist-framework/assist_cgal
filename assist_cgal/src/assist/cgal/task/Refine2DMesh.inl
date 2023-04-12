@@ -69,7 +69,7 @@ namespace assist::cgal
 
         m_task = installTask({&d_points, &d_edges, &d_edgesData1,&d_edgesData2, &d_seedPoints, &d_regionPoints},
                              std::bind(&Refine2DMesh::execute, this))
-                .setPolicy<core::TaskPolicy_Required>(std::list<core::BaseDataLink *>{&d_points, &d_edges, &d_edgesData1,
+                .setPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink *>{&d_points, &d_edges, &d_edgesData1,
                                                                                       &d_edgesData2, &d_seedPoints, &d_regionPoints,
                                                                                       &d_newPoints, &d_newTriangles, &d_newEdges,
                                                                                       &d_newEdgesData1, &d_newEdgesData2, &d_trianglesRegion,

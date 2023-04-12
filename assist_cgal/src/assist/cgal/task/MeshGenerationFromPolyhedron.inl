@@ -88,7 +88,7 @@ MeshGenerationFromPolyhedron::MeshGenerationFromPolyhedron()
 {
 
     installTask({&f_X0, &f_triangles, &f_quads}, std::bind(&MeshGenerationFromPolyhedron::execute, this))
-            .setPolicy<core::TaskPolicy_Required>(std::list<core::BaseDataLink *>{&f_X0, &f_newX0, &f_tetrahedra});
+            .setPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink *>{&f_X0, &f_newX0, &f_tetrahedra});
 }
 
 template<class T1, class T2> bool compare_pair_first(const std::pair<T1,T2>& e1, const std::pair<T1,T2>& e2)
