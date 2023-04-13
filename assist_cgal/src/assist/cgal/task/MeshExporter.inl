@@ -20,7 +20,7 @@ MeshExporter::MeshExporter()
 {
 
     installTask({&d_position,&d_edges,&d_triangles,&d_quads,&d_tetras,&d_hexas }, std::bind(&MeshExporter::execute,this))
-            .setPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink*>{&d_position});
+            .addPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink*>{&d_position});
 
 }
 

@@ -74,8 +74,8 @@ public:
     core::DataLinkOut<SeqTetrahedra> f_tetrahedra; ///< List of tetrahedra
 
     //Parameters
-    core::Params<double> facetAngle; ///< Lower bound for the angle in degrees of the surface mesh facets
     core::Params<bool> frozen; ///< true to prohibit recomputations of the mesh
+    core::Params<double> facetAngle; ///< Lower bound for the angle in degrees of the surface mesh facets
     core::Params<double> facetSize; ///< Uniform upper bound for the radius of the surface Delaunay balls
     core::Params<double> facetApproximation; ///< Upper bound for the center-center distances of the surface mesh facets
     core::Params<double> cellRatio; ///< Upper bound for the radius-edge ratio of the tetrahedra

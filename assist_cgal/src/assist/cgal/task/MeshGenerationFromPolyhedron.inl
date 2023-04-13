@@ -88,7 +88,7 @@ MeshGenerationFromPolyhedron::MeshGenerationFromPolyhedron()
 {
 
     installTask({&f_X0, &f_triangles, &f_quads}, std::bind(&MeshGenerationFromPolyhedron::execute, this))
-            .setPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink *>{&f_X0, &f_newX0, &f_tetrahedra});
+            .addPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink *>{&f_X0, &f_newX0, &f_tetrahedra});
 }
 
 template<class T1, class T2> bool compare_pair_first(const std::pair<T1,T2>& e1, const std::pair<T1,T2>& e2)
@@ -114,7 +114,7 @@ int countWellCentered(C3t3& c3t3)
 }
 
 template <class C3t3,class Obj>
-void printStats(C3t3& c3t3, Obj* obj, const char* step = "")
+void printStats(C3t3& c3t3, Obj* /*obj*/, const char* step = "")
 {
     int nb_in = countWellCentered(c3t3);
     std::cout << step << ":  number of tetra     = " << c3t3.number_of_cells() << std::endl

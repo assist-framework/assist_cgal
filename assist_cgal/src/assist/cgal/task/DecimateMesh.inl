@@ -43,7 +43,7 @@ DecimateMesh::DecimateMesh()
 {
 
     m_task =  installTask({ }, std::bind(&DecimateMesh::execute,this))
-            .setPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink*>{&d_inVertices,&d_inTriangles,&d_outVertices,&d_outTriangles,&d_outNormals});
+            .addPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink*>{&d_inVertices,&d_inTriangles,&d_outVertices,&d_outTriangles,&d_outNormals});
 
 
     //Params

@@ -96,16 +96,16 @@ public:
     core::DataLinkIn<VecCoord> d_inVertices; ///< List of vertices
     core::DataLinkIn<SeqTriangles> d_inTriangles; ///< List of triangles
 
-    // Outputs
-    core::DataLinkOut<VecCoord> d_outVertices; ///< New vertices after decimation
-    core::DataLinkOut<SeqTriangles> d_outTriangles; ///< New triangles after decimation
-    core::DataLinkOut< std::vector<Vec3> > d_outNormals; ///< New normals after decimation
 
     // Parameters
     core::Params<int> d_edgesTarget; ///< Desired number of edges after simplification
     core::Params<float> d_edgesRatio; ///< Ratio between the number of edges and number of initial edges
     core::TaskNode::LocalTask::SPtr m_task;
 
+    // Outputs
+    core::DataLinkOut<VecCoord> d_outVertices; ///< New vertices after decimation
+    core::DataLinkOut<SeqTriangles> d_outTriangles; ///< New triangles after decimation
+    core::DataLinkOut< std::vector<Vec3> > d_outNormals; ///< New normals after decimation
 
 };
 

@@ -57,7 +57,7 @@ TriangularConvexHull3D::TriangularConvexHull3D()
 {
     installTask({&f_X0},
                 std::bind(&TriangularConvexHull3D::execute, this))
-            .setPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink *>{&f_newX0,&f_triangles});
+            .addPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink *>{&f_newX0,&f_triangles});
 }
 
 

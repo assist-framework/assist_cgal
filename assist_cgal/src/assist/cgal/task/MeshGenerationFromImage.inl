@@ -44,7 +44,7 @@ MeshGenerationFromImage::MeshGenerationFromImage()
 {
 
     installTask({&d_image}, std::bind(&MeshGenerationFromImage::execute,this))
-            .setPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink*>{&d_image,&d_transform,&d_features,
+            .addPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink*>{&d_image,&d_transform,&d_features,
                                                                                  &d_newX0,&d_tetrahedra,&d_tetraDomain,
                                                                                  &d_outputCellData,&d_label,&d_labelCellSize,
                                                                                  &d_labelCellData});
