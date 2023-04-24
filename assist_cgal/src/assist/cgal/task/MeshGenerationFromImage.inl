@@ -24,7 +24,6 @@ MeshGenerationFromImage::MeshGenerationFromImage()
     , d_label(initLink(&d_label, "label", "label to be resized to a specific cellSize"))
     , d_labelCellSize(initLink(&d_labelCellSize, "labelCellSize", "Uniform upper bound for the circumradii of the tetrahedra in the mesh by label"))
     , d_labelCellData(initLink(&d_labelCellData, "labelCellData", "1D cell data by label"))
-    , d_frozen(initParams(&d_frozen, false, "frozen", "true to prohibit recomputations of the mesh"))
     , d_edgeSize(initParams(&d_edgeSize, 2.0, "edgeSize", "Edge size criterium (needed for polyline features"))
     , d_facetAngle(initParams(&d_facetAngle, 25.0, "facetAngle", "Lower bound for the angle in degrees of the surface mesh facets"))
     , d_facetSize(initParams(&d_facetSize, 0.15, "facetSize", "Uniform upper bound for the radius of the surface Delaunay balls"))
@@ -40,6 +39,7 @@ MeshGenerationFromImage::MeshGenerationFromImage()
     , d_perturbMaxTime(initParams(&d_perturbMaxTime, 20.0, "perturb_max_time", "perturb maxtime"))
     , d_exudeMaxTime(initParams(&d_exudeMaxTime, 20.0, "exude_max_time", "exude max time"))
     , d_ordering(initParams(&d_ordering, 0, "ordering", "Output points and elements ordering (0 = none, 1 = longest bbox axis)"))
+	, d_frozen(initParams(&d_frozen, false, "frozen", "true to prohibit recomputations of the mesh"))
 //    , d_drawTetras(initData(&d_drawTetras, false, "drawTetras", "display generated tetra mesh"))
 {
 
@@ -74,7 +74,7 @@ int countWellCentered(C3t3& c3t3)
 }
 
 template <class C3t3,class Obj>
-void printStats(C3t3& c3t3, Obj* obj, const char* step = "")
+void printStats(C3t3& c3t3, Obj* /*obj*/, const char* step = "")
 {
     int nb_in = countWellCentered(c3t3);
 
