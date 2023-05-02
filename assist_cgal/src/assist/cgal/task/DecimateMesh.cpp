@@ -4,6 +4,6 @@
 namespace assist::cgal {
 
     int DecimateMeshClass = core::RegisterObject("DecimateMesh")
-            .add<DecimateMesh>();
+            .add_task<DecimateMesh>();
 
 }

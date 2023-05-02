@@ -4,6 +4,6 @@
 namespace assist::cgal {
 
     int MeshGenerationFromPolyhedronClass = core::RegisterObject("MeshGenerationFromPolyhedron")
-            .add<MeshGenerationFromPolyhedron>();
+            .add_task<MeshGenerationFromPolyhedron>();
 
 }

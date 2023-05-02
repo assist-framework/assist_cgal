@@ -29,7 +29,7 @@
 namespace assist::cgal {
 
     int UpsamplePointCloudClass = core::RegisterObject("UpsamplePointCloud")
-            .add<UpsamplePointCloud>();
+            .add_task<UpsamplePointCloud>();
 
 }
 

@@ -4,6 +4,6 @@
 namespace assist::cgal {
 
 int MeshExporterClass = core::RegisterObject("MeshExporter")
-        .add<MeshExporter>();
+        .add_task<MeshExporter>();
 
 }

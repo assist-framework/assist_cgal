@@ -4,6 +4,6 @@
 namespace assist::cgal {
 
     int Refine2DMeshClass = core::RegisterObject("Refine2DMesh")
-            .add<Refine2DMesh>();
+            .add_task<Refine2DMesh>();
 
 }

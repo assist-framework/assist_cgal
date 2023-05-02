@@ -4,6 +4,6 @@
 namespace assist::cgal {
 
 int MeshGenerationFromImageClass = core::RegisterObject("MeshGenerationFromImage")
-        .add<MeshGenerationFromImage>();
+        .add_task<MeshGenerationFromImage>();
 
 }
