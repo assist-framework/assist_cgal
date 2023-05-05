@@ -96,6 +96,9 @@ public:
     core::Params<bool> constantMeshProcess; ///< deterministic choice of first point used in meshing process (true = constant output / false = variable output)
     core::Params<unsigned int> meshingSeed; ///< seed used when picking first point in meshing process
 
+
+
+	core::TaskNode::LocalTask::SPtr m_task;
 //    // Display
 //    sofa::core::objectmodel::Data<bool> drawTetras; ///< display generated tetra mesh
 //    sofa::core::objectmodel::Data<bool> drawSurface; ///< display input surface mesh

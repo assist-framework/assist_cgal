@@ -87,8 +87,27 @@ MeshGenerationFromPolyhedron::MeshGenerationFromPolyhedron()
 //    , drawSurface(initData(&drawSurface, false, "drawSurface", "display input surface mesh"))
 {
 
-    installTask({&f_X0, &f_triangles, &f_quads}, std::bind(&MeshGenerationFromPolyhedron::execute, this))
+    m_task = installTask({&f_X0, &f_triangles, &f_quads}, std::bind(&MeshGenerationFromPolyhedron::execute, this))
             .addPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink *>{&f_X0, &f_newX0, &f_tetrahedra});
+
+	cellSize.addCallback([this](){m_task.execute();});
+	facetAngle.addCallback([this](){m_task.execute();});
+	facetSize.addCallback([this](){m_task.execute();});
+	facetApproximation.addCallback([this](){m_task.execute();});
+	cellRatio.addCallback([this](){m_task.execute();});
+	cellSize.addCallback([this](){m_task.execute();});
+#if CGAL_VERSION_NR >= CGAL_VERSION_NUMBER(3,8,0)
+    sharpEdgeAngle.addCallback([this](){m_task.execute();});
+    sharpEdgeSize.addCallback([this](){m_task.execute();});
+#endif
+	odt.addCallback([this](){m_task.execute();});
+	lloyd.addCallback([this](){m_task.execute();});
+	perturb.addCallback([this](){m_task.execute();});
+	exude.addCallback([this](){m_task.execute();});
+	odt_max_it.addCallback([this](){m_task.execute();});
+	lloyd_max_it.addCallback([this](){m_task.execute();});
+	perturb_max_time.addCallback([this](){m_task.execute();});
+	exude_max_time.addCallback([this](){m_task.execute();});
 }
 
 template<class T1, class T2> bool compare_pair_first(const std::pair<T1,T2>& e1, const std::pair<T1,T2>& e2)
@@ -182,7 +201,6 @@ void MeshGenerationFromPolyhedron::execute()
     auto & newPoints = f_newX0->beginEdit();
     auto & tetrahedra = f_tetrahedra->beginEdit();
 
-    if (frozen.getValue()) return;
     newPoints.clear();
     tetrahedra.clear();
     if (triangles->empty() && quads->empty())
