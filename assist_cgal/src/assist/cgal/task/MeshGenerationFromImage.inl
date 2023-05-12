@@ -85,11 +85,11 @@ void printStats(C3t3& c3t3, Obj* /*obj*/, const char* step = "")
 
 void MeshGenerationFromImage::execute()
 {
-    auto & newPoints = d_newX0->beginEdit();
-    auto & tetrahedra = d_tetrahedra->beginEdit();
-    auto & tetraDomain = d_tetraDomain->beginEdit();
+    auto & newPoints = d_newX0.beginEdit();
+    auto & tetrahedra = d_tetrahedra.beginEdit();
+    auto & tetraDomain = d_tetraDomain.beginEdit();
 
-    auto & fts = d_features->getValue();
+    auto & fts = d_features.getValue();
 
 
     if (d_frozen.getValue())
@@ -104,12 +104,12 @@ void MeshGenerationFromImage::execute()
     CGAL::Image_3 image3;
 
 
-    if(!(d_image->getValue().empty()))
+    if(!(d_image.getValue().empty()))
     {
-        const unsigned char * rawImg = d_image->getValue().data();
+        const unsigned char * rawImg = d_image.getValue().data();
         image::ImageTransform inT = d_transform.getValue();
 
-        unsigned dataSize = d_image->getValue().depth()*d_image->getValue().height()*d_image->getValue().width()*d_image->getValue().channels();
+        unsigned dataSize = d_image.getValue().depth()*d_image.getValue().height()*d_image.getValue().width()*d_image.getValue().channels();
         unsigned char  *volumearray =new  unsigned char[dataSize];
         unsigned char  *vptr= volumearray;
         memcpy(vptr, rawImg, dataSize*sizeof(unsigned char));
@@ -117,9 +117,9 @@ void MeshGenerationFromImage::execute()
         _image* vrnimage = _initImage();
         vrnimage->vectMode = VM_SCALAR;
         //image dimension
-        vrnimage->xdim = d_image->getValue().width(); //columns
-        vrnimage->ydim = d_image->getValue().height(); //rows
-        vrnimage->zdim = d_image->getValue().depth(); //planes
+        vrnimage->xdim = d_image.getValue().width(); //columns
+        vrnimage->ydim = d_image.getValue().height(); //rows
+        vrnimage->zdim = d_image.getValue().depth(); //planes
         vrnimage->vdim = 1; //vectorial dimension
         //voxel size
         vrnimage->vx = d_transform.getValue().getScale()[0];
@@ -153,12 +153,12 @@ void MeshGenerationFromImage::execute()
     int volume_dimension = 3;
     Sizing_field size(d_cellSize.getValue());
 
-    if (d_label->getValue().size() == d_labelCellSize->getValue().size())
+    if (d_label.getValue().size() == d_labelCellSize.getValue().size())
 	{
-        for (unsigned int i=0; i<d_label->getValue().size(); ++i)
+        for (unsigned int i=0; i<d_label.getValue().size(); ++i)
 		{
-            size.set_size(d_labelCellSize->getValue()[i], volume_dimension,
-                domain.index_from_subdomain_index(d_label->getValue()[i]));
+            size.set_size(d_labelCellSize.getValue()[i], volume_dimension,
+                domain.index_from_subdomain_index(d_label.getValue()[i]));
 		}
 	}
 	else
@@ -357,27 +357,27 @@ void MeshGenerationFromImage::execute()
     default: break;
     }
 
-    auto & data = d_outputCellData->beginEdit();
+    auto & data = d_outputCellData.beginEdit();
     data.clear();
-    if (d_label->getValue().size() != d_labelCellData->getValue().size())
+    if (d_label.getValue().size() != d_labelCellData.getValue().size())
     {
-        auto & labeldata = d_labelCellData->beginEdit();
-        labeldata.resize(d_label->getValue().size());
+        auto & labeldata = d_labelCellData.beginEdit();
+        labeldata.resize(d_label.getValue().size());
         std::cerr << "ERROR : label and labelCellData must have the same size... otherwise 0.0 will be apply for all layers"<<std::endl;;
     }
-    if(d_labelCellData->getValue().size() > tetraDomain.size() + 1 )
+    if(d_labelCellData.getValue().size() > tetraDomain.size() + 1 )
     for (unsigned int i = 0 ; i < tetraDomain.size(); i++)
     {
-        data.push_back(d_labelCellData->getValue()[tetraDomain[i]-1]);
+        data.push_back(d_labelCellData.getValue()[tetraDomain[i]-1]);
     }
 
     std::cerr << "Generated mesh: " << nbp << " points, " << nbe << " tetrahedra."<<std::endl;;
 
     d_frozen.setValue(true);
 
-    d_newX0->endEdit();
-    d_tetrahedra->endEdit();
-    d_tetraDomain->endEdit();
+    d_newX0.endEdit();
+    d_tetrahedra.endEdit();
+    d_tetraDomain.endEdit();
 }
 
 //

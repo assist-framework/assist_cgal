@@ -63,9 +63,9 @@ TriangularConvexHull3D::TriangularConvexHull3D()
 
 void TriangularConvexHull3D::execute()
 {
-    auto & cloudPoints = f_X0->getValue();
-    auto & newPoints = f_newX0->beginEdit();
-    auto & newTriangles = f_triangles->beginEdit();
+    auto & cloudPoints = f_X0.getValue();
+    auto & newPoints = f_newX0.beginEdit();
+    auto & newTriangles = f_triangles.beginEdit();
 
     typename VecCoord::const_iterator cloudPointsIt;
 
@@ -133,8 +133,8 @@ void TriangularConvexHull3D::execute()
 
         newTriangles.push_back(t);
     }
-    f_newX0->endEdit();
-    f_triangles->endEdit();
+    f_newX0.endEdit();
+    f_triangles.endEdit();
 }
 
 } //cgal

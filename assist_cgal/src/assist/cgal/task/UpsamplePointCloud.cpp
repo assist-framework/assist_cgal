@@ -65,10 +65,10 @@ UpsamplePointCloud::UpsamplePointCloud()
 void UpsamplePointCloud::execute()
 {
 
-    auto & positionsIn = d_positionsIn->getValue();
-    auto & normalsIn = d_normalsIn->getValue();
-    auto & positionsOut = d_positionsOut->beginEdit();
-    auto & normalsOut = d_normalsOut->beginEdit();
+    auto & positionsIn = d_positionsIn.getValue();
+    auto & normalsIn = d_normalsIn.getValue();
+    auto & positionsOut = d_positionsOut.beginEdit();
+    auto & normalsOut = d_normalsOut.beginEdit();
 
     std::vector<Pwn> points;
     auto pointMap = CGAL::First_of_pair_property_map<Pwn>();
@@ -115,8 +115,8 @@ void UpsamplePointCloud::execute()
 
         normalsOut.push_back(n);
     }
-	d_positionsOut->endEdit();
-	d_normalsOut->endEdit();
+    d_positionsOut.endEdit();
+    d_normalsOut.endEdit();
 }
 
 } //cgal

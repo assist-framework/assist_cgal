@@ -106,13 +106,13 @@ namespace assist::cgal
         auto edgesData2 = d_edgesData2.getValue();
         const bool useInteriorPoints = p_useInteriorPoints.getValue();
 
-        auto & newPoints      = d_newPoints->beginEdit();
-        auto & newTriangles   = d_newTriangles->beginEdit();
-        auto & newEdges       = d_newEdges->beginEdit();
-        auto & newEdgesData1  = d_newEdgesData1->beginEdit();
-        auto & newEdgesData2  = d_newEdgesData2->beginEdit();
-        auto & m_tags         = d_trianglesRegion->beginEdit();
-        auto & newBdPoints    = d_newBdPoints->beginEdit();
+        auto & newPoints      = d_newPoints.beginEdit();
+        auto & newTriangles   = d_newTriangles.beginEdit();
+        auto & newEdges       = d_newEdges.beginEdit();
+        auto & newEdgesData1  = d_newEdgesData1.beginEdit();
+        auto & newEdgesData2  = d_newEdgesData2.beginEdit();
+        auto & m_tags         = d_trianglesRegion.beginEdit();
+        auto & newBdPoints    = d_newBdPoints.beginEdit();
 
         newPoints.clear();
         newTriangles.clear();
@@ -352,13 +352,13 @@ namespace assist::cgal
         for (std::set<PointID>::const_iterator it=bdPoints.begin(), itend=bdPoints.end(); it != itend; ++it)
         newBdPoints.push_back(*it);
 
-        d_newPoints->endEdit();
-        d_newTriangles->endEdit();
-        d_newEdges->endEdit();
-        d_newEdgesData1->endEdit();
-        d_newEdgesData2->endEdit();
-        d_trianglesRegion->endEdit();
-        d_newBdPoints->endEdit();
+        d_newPoints.endEdit();
+        d_newTriangles.endEdit();
+        d_newEdges.endEdit();
+        d_newEdgesData1.endEdit();
+        d_newEdgesData2.endEdit();
+        d_trianglesRegion.endEdit();
+        d_newBdPoints.endEdit();
 
     }
 //

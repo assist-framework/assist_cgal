@@ -189,17 +189,17 @@ void MeshGenerationFromPolyhedron::execute()
 	SeqQuads tempQuads;
 
 	if(f_triangles.isConnected())
-		triangles = &(f_triangles->getValue());
+        triangles = &(f_triangles.getValue());
 	else
 		triangles = &tempTriangles;
 	if(f_quads.isConnected())
-		quads = &(f_quads->getValue());
+        quads = &(f_quads.getValue());
 	else
 		quads = &tempQuads;
 
 
-    auto & newPoints = f_newX0->beginEdit();
-    auto & tetrahedra = f_tetrahedra->beginEdit();
+    auto & newPoints = f_newX0.beginEdit();
+    auto & tetrahedra = f_tetrahedra.beginEdit();
 
     newPoints.clear();
     tetrahedra.clear();
@@ -402,8 +402,8 @@ void MeshGenerationFromPolyhedron::execute()
 //    frozen.setValue(false);
     meshingSeed.setValue(CGAL::get_default_random().get_seed());
 
-    f_newX0->endEdit();
-    f_tetrahedra->endEdit();
+    f_newX0.endEdit();
+    f_tetrahedra.endEdit();
 }
 
 //template <class DataTypes>

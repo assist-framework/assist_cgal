@@ -110,18 +110,18 @@ void DecimateMesh::execute()
     computeNormals();
 
 
-    std::cout << "DecimateMesh: Decimated mesh has " << d_outVertices->getValue().size() << " vertices and " << d_outTriangles->getValue().size() << " triangles." << std::endl;
-    d_outVertices->endEdit();
-    d_outTriangles->endEdit();
-    d_outNormals->endEdit();
+    std::cout << "DecimateMesh: Decimated mesh has " << d_outVertices.getValue().size() << " vertices and " << d_outTriangles.getValue().size() << " triangles." << std::endl;
+    d_outVertices.endEdit();
+    d_outTriangles.endEdit();
+    d_outNormals.endEdit();
 }
 
 void DecimateMesh::computeNormals()
 {
-    auto & outVertices = d_outVertices->getValue();
-    auto & outTriangles = d_outTriangles->getValue();
+    auto & outVertices = d_outVertices.getValue();
+    auto & outTriangles = d_outTriangles.getValue();
 
-    auto & outNormals = d_outNormals->beginEdit();
+    auto & outNormals = d_outNormals.beginEdit();
 
 
     for (unsigned int i=0; i<outVertices.size(); i++)
@@ -165,8 +165,8 @@ void DecimateMesh::geometry_to_surface(Surface &s)
 
 void DecimateMesh::surface_to_geometry(Surface &s)
 {
-    auto & outVertices = d_outVertices->beginEdit();
-    auto & outTriangles = d_outTriangles->beginEdit();
+    auto & outVertices = d_outVertices.beginEdit();
+    auto & outTriangles = d_outTriangles.beginEdit();
 
     for ( Surface::Facet_iterator fit( s.facets_begin() ), fend( s.facets_end() ); fit != fend; ++fit )
     {
@@ -212,7 +212,7 @@ void DecimateMesh::surface_to_geometry(Surface &s)
 // --------------------------------------------------------------------------------------
 bool DecimateMesh::testVertexAndFindIndex(const Vec3 &vertex, int &index)
 {
-    const VecCoord & outVertices = d_outVertices->getValue();
+    const VecCoord & outVertices = d_outVertices.getValue();
     Vec3 outVertex;
 
     bool alreadyHere = false;
