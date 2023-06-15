@@ -43,12 +43,13 @@ MeshGenerationFromImage::MeshGenerationFromImage()
 //    , d_drawTetras(initData(&d_drawTetras, false, "drawTetras", "display generated tetra mesh"))
 {
 
-    installTask({&d_image}, std::bind(&MeshGenerationFromImage::execute,this))
-            .addPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink*>{&d_image,&d_transform,&d_features,
-                                                                                 &d_newX0,&d_tetrahedra,&d_tetraDomain,
-                                                                                 &d_outputCellData,&d_label,&d_labelCellSize,
-                                                                                 &d_labelCellData});
-
+	installTask( std::bind(&MeshGenerationFromImage::execute,this))
+			.addRequirements<core::TaskRequirement_Connected>({&d_image,&d_transform,&d_features,
+															   &d_newX0,&d_tetrahedra,&d_tetraDomain,
+															   &d_outputCellData,&d_label,&d_labelCellSize,
+															   &d_labelCellData})
+			.addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification>>({&d_image })
+			.addInputs<core::TaskInput_OnValidation>();
 
 }
 

@@ -42,8 +42,10 @@ DecimateMesh::DecimateMesh()
     , d_outNormals(initLink(&d_outNormals, "outputNormals", "New normals after decimation") )
 {
 
-    m_task =  installTask({ }, std::bind(&DecimateMesh::execute,this))
-            .addPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink*>{&d_inVertices,&d_inTriangles,&d_outVertices,&d_outTriangles,&d_outNormals});
+	m_task =  installTask( std::bind(&DecimateMesh::execute,this))
+		.addRequirements<core::TaskRequirement_Connected>({&d_inVertices,&d_inTriangles,&d_outVertices,&d_outTriangles,&d_outNormals})
+		.addInputs<core::TaskInput_OnValidation>();
+
 
 
     //Params

@@ -87,8 +87,11 @@ MeshGenerationFromPolyhedron::MeshGenerationFromPolyhedron()
 //    , drawSurface(initData(&drawSurface, false, "drawSurface", "display input surface mesh"))
 {
 
-    m_task = installTask({&f_X0, &f_triangles, &f_quads}, std::bind(&MeshGenerationFromPolyhedron::execute, this))
-            .addPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink *>{&f_X0, &f_newX0, &f_tetrahedra});
+
+	m_task = installTask( std::bind(&MeshGenerationFromPolyhedron::execute,this))
+			.addRequirements<core::TaskRequirement_Connected>({&f_X0, &f_newX0, &f_tetrahedra})
+			.addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification>>({&f_X0, &f_triangles, &f_quads })
+			.addInputs<core::TaskInput_OnValidation>();
 
 	cellSize.addCallback([this](){m_task.execute();});
 	facetAngle.addCallback([this](){m_task.execute();});
