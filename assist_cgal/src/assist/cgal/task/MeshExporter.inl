@@ -21,7 +21,7 @@ MeshExporter::MeshExporter()
 	installTask( std::bind(&MeshExporter::execute,this))
 	.addRequirements<core::TaskRequirement_Connected>({&d_position})
 	.addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification>>({&d_position,&d_edges,&d_triangles,&d_quads,&d_tetras,&d_hexas })
-	.addInputs<core::TaskInput_OnValidation>();
+	.addInputs<core::TaskInput_OnTaskValidation>();
 
 }
 

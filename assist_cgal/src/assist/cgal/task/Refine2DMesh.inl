@@ -75,7 +75,7 @@ namespace assist::cgal
 																   &d_newEdgesData1, &d_newEdgesData2, &d_trianglesRegion,
 																   &d_newBdPoints})
 				.addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification>>({&d_points, &d_edges, &d_edgesData1,&d_edgesData2, &d_seedPoints, &d_regionPoints })
-				.addInputs<core::TaskInput_OnValidation>();
+				.addInputs<core::TaskInput_OnTaskValidation>();
 
 		p_useInteriorPoints.addCallback([&](){m_task.execute();});
 

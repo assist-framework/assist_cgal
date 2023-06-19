@@ -60,7 +60,7 @@ TriangularConvexHull3D::TriangularConvexHull3D()
 	installTask( std::bind(&TriangularConvexHull3D::execute,this))
 			.addRequirements<core::TaskRequirement_Connected>({&f_newX0,&f_triangles})
 			.addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification>>({&f_X0 })
-			.addInputs<core::TaskInput_OnValidation>();
+			.addInputs<core::TaskInput_OnTaskValidation>();
 }
 
 

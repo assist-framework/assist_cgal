@@ -49,7 +49,7 @@ MeshGenerationFromImage::MeshGenerationFromImage()
 															   &d_outputCellData,&d_label,&d_labelCellSize,
 															   &d_labelCellData})
 			.addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification>>({&d_image })
-			.addInputs<core::TaskInput_OnValidation>();
+			.addInputs<core::TaskInput_OnTaskValidation>();
 
 }
 
