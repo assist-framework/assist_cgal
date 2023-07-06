@@ -100,7 +100,7 @@ public:
     // Parameters
     core::Params<int> d_edgesTarget; ///< Desired number of edges after simplification
     core::Params<float> d_edgesRatio; ///< Ratio between the number of edges and number of initial edges
-    core::TaskNode::LocalTask::SPtr m_task;
+    core::LocalTask::SPtr m_task;
 
     // Outputs
     core::DataLinkOut<VecCoord> d_outVertices; ///< New vertices after decimation

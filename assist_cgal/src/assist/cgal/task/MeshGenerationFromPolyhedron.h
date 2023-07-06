@@ -98,7 +98,7 @@ public:
 
 
 
-	core::TaskNode::LocalTask::SPtr m_task;
+	core::LocalTask::SPtr m_task;
 //    // Display
 //    sofa::core::objectmodel::Data<bool> drawTetras; ///< display generated tetra mesh
 //    sofa::core::objectmodel::Data<bool> drawSurface; ///< display input surface mesh
