@@ -64,11 +64,8 @@ namespace assist::cgal
     , p_shapeCriteria(initParams(&p_shapeCriteria, 0.125, "shapeCriteria", "Shape Criteria"))
     , p_viewSeedPoints(initParams(&p_viewSeedPoints, false, "viewSeedPoints", "Display Seed Points"))
     , p_viewRegionPoints(initParams(&p_viewRegionPoints, false, "viewRegionPoints", "Display Region Points"))
-	, p_useInteriorPoints( initParams (&p_useInteriorPoints, true, "useInteriorPoints", "should inputs points not on boundaries be input to the meshing algorithm"))
-    {
-
-
-        m_task = installTask("execute", std::bind(&Refine2DMesh::execute,this,std::placeholders::_1))
+    , p_useInteriorPoints( initParams (&p_useInteriorPoints, true, "useInteriorPoints", "should inputs points not on boundaries be input to the meshing algorithm")) {
+        installTask("execute", std::bind(&Refine2DMesh::execute,this,std::placeholders::_1))
         .addRequirements<core::TaskRequirement_Connected>({&d_points, &d_edges, &d_edgesData1,
                                                            &d_edgesData2, &d_seedPoints, &d_regionPoints,
                                                            &d_newPoints, &d_newTriangles, &d_newEdges,
@@ -76,7 +73,6 @@ namespace assist::cgal
                                                            &d_newBdPoints})
         .addInputs<core::TaskInput_OnModification>({&p_useInteriorPoints, &d_points, &d_edges, &d_edgesData1,&d_edgesData2, &d_seedPoints, &d_regionPoints })
         .addInputs<core::TaskInput_OnTaskValidation>();
-
     }
     
 
