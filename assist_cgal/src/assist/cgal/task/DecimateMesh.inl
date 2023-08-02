@@ -42,19 +42,14 @@ DecimateMesh::DecimateMesh()
     , d_outNormals(initLink(&d_outNormals, "outputNormals", "New normals after decimation") )
 {
 
-	m_task =  installTask( std::bind(&DecimateMesh::execute,this))
-		.addRequirements<core::TaskRequirement_Connected>({&d_inVertices,&d_inTriangles,&d_outVertices,&d_outTriangles,&d_outNormals})
-		.addInputs<core::TaskInput_OnTaskValidation>();
-
-
-
-    //Params
-    d_edgesTarget.addCallback([=](){m_task.execute();});
-    d_edgesRatio.addCallback([=](){m_task.execute();});
+    installTask("execute", std::bind(&DecimateMesh::execute,this,std::placeholders::_1))
+    .addRequirements<core::TaskRequirement_Connected>({&d_inVertices,&d_inTriangles,&d_outVertices,&d_outTriangles,&d_outNormals})
+    .addInputs<core::TaskInput_OnTaskValidation>()
+    .addInputs<core::TaskInput_OnModification>({&d_edgesTarget,&d_edgesRatio});
 }
 
 
-void DecimateMesh::execute()
+void DecimateMesh::execute(core::TaskEvent *)
 {
     // Writes topology into CGAL containers
     Surface surface;

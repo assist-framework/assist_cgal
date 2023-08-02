@@ -91,7 +91,7 @@ public:
     MeshGenerationFromImage() ;
     virtual ~MeshGenerationFromImage() = default ;
 
-    virtual void execute();
+    virtual void execute(core::TaskEvent *);
 
 
     //Inputs

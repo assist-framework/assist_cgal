@@ -58,7 +58,7 @@ public:
 	Refine2DMesh();
 	virtual ~Refine2DMesh() = default;
 
-    virtual void execute();
+    virtual void execute(core::TaskEvent *);
 
     //    void draw(const sofa::core::visual::VisualParams*) override;
 

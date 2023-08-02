@@ -52,17 +52,17 @@ UpsamplePointCloud::UpsamplePointCloud()
     , d_positionsOut(initLink (&d_positionsOut, "outputPosition", "Output denser point cloud positions"))
     , d_normalsOut(initLink (&d_normalsOut, "outputNormals", "Output normals of denser point cloud"))
 {
-	installTask( std::bind(&UpsamplePointCloud::execute,this))
-			.addRequirements<core::TaskRequirement_Connected>({&d_positionsIn, &d_normalsIn, &d_positionsOut, &d_normalsOut})
-			.addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification>>({&d_positionsIn, &d_normalsIn })
-			.addInputs<core::TaskInput_OnTaskValidation>();
+    installTask("execute", std::bind(&UpsamplePointCloud::execute,this,std::placeholders::_1))
+    .addRequirements<core::TaskRequirement_Connected>({&d_positionsIn, &d_normalsIn, &d_positionsOut, &d_normalsOut})
+    .addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification>>({&d_positionsIn, &d_normalsIn })
+    .addInputs<core::TaskInput_OnTaskValidation>();
 
 }
 
 
 
 
-void UpsamplePointCloud::execute()
+void UpsamplePointCloud::execute(core::TaskEvent *)
 {
 
     auto & positionsIn = d_positionsIn.getValue();

@@ -57,14 +57,14 @@ TriangularConvexHull3D::TriangularConvexHull3D()
 {
 
 
-	installTask( std::bind(&TriangularConvexHull3D::execute,this))
-			.addRequirements<core::TaskRequirement_Connected>({&f_newX0,&f_triangles})
-			.addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification>>({&f_X0 })
-			.addInputs<core::TaskInput_OnTaskValidation>();
+    installTask("execute", std::bind(&TriangularConvexHull3D::execute,this,std::placeholders::_1))
+    .addRequirements<core::TaskRequirement_Connected>({&f_newX0,&f_triangles})
+    .addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification>>({&f_X0 })
+    .addInputs<core::TaskInput_OnTaskValidation>();
 }
 
 
-void TriangularConvexHull3D::execute()
+void TriangularConvexHull3D::execute(core::TaskEvent *)
 {
     auto & cloudPoints = f_X0.getValue();
     auto & newPoints = f_newX0.beginEdit();

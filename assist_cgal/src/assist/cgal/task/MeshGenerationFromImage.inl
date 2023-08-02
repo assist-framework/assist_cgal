@@ -43,13 +43,13 @@ MeshGenerationFromImage::MeshGenerationFromImage()
 //    , d_drawTetras(initData(&d_drawTetras, false, "drawTetras", "display generated tetra mesh"))
 {
 
-	installTask( std::bind(&MeshGenerationFromImage::execute,this))
-			.addRequirements<core::TaskRequirement_Connected>({&d_image,&d_transform,&d_features,
-															   &d_newX0,&d_tetrahedra,&d_tetraDomain,
-															   &d_outputCellData,&d_label,&d_labelCellSize,
-															   &d_labelCellData})
-			.addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification>>({&d_image })
-			.addInputs<core::TaskInput_OnTaskValidation>();
+    installTask("execute", std::bind(&MeshGenerationFromImage::execute,this,std::placeholders::_1))
+    .addRequirements<core::TaskRequirement_Connected>({&d_image,&d_transform,&d_features,
+                                                       &d_newX0,&d_tetrahedra,&d_tetraDomain,
+                                                       &d_outputCellData,&d_label,&d_labelCellSize,
+                                                       &d_labelCellData})
+    .addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification>>({&d_image })
+    .addInputs<core::TaskInput_OnTaskValidation>();
 
 }
 
@@ -84,7 +84,7 @@ void printStats(C3t3& c3t3, Obj* /*obj*/, const char* step = "")
 }
 
 
-void MeshGenerationFromImage::execute()
+void MeshGenerationFromImage::execute(core::TaskEvent*)
 {
     auto & newPoints = d_newX0.beginEdit();
     auto & tetrahedra = d_tetrahedra.beginEdit();
