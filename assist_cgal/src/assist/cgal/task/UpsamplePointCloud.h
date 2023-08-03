@@ -60,9 +60,7 @@ public:
     UpsamplePointCloud();
     virtual ~UpsamplePointCloud() = default;
 
-    virtual void execute();
-
-
+    virtual void execute(core::TaskEvent *);
 
     //Inputs
     core::DataLinkIn<VecCoord> d_positionsIn; ///< Input point cloud positions

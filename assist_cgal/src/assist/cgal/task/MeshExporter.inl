@@ -18,15 +18,15 @@ MeshExporter::MeshExporter()
     , d_tetras( initLink(&d_tetras,  "tetras", "write tetra topology"))
     , d_hexas( initLink(&d_hexas,  "hexas", "write hexa topology"))
 {
-	installTask( std::bind(&MeshExporter::execute,this))
+    installTask("execute", std::bind(&MeshExporter::execute,this,std::placeholders::_1))
 	.addRequirements<core::TaskRequirement_Connected>({&d_position})
-	.addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification>>({&d_position,&d_edges,&d_triangles,&d_quads,&d_tetras,&d_hexas })
+    .addInputs<core::TaskInput_OnModification>({&d_position,&d_edges,&d_triangles,&d_quads,&d_tetras,&d_hexas })
 	.addInputs<core::TaskInput_OnTaskValidation>();
 
 }
 
 
-void MeshExporter::execute()
+void MeshExporter::execute(core::TaskEvent *)
 {
     if(!d_position.getValue().size())
         return ;

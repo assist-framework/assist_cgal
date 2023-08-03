@@ -88,29 +88,16 @@ MeshGenerationFromPolyhedron::MeshGenerationFromPolyhedron()
 {
 
 
-	m_task = installTask( std::bind(&MeshGenerationFromPolyhedron::execute,this))
-			.addRequirements<core::TaskRequirement_Connected>({&f_X0, &f_newX0, &f_tetrahedra})
-			.addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification>>({&f_X0, &f_triangles, &f_quads })
-			.addInputs<core::TaskInput_OnTaskValidation>();
-
-	cellSize.addCallback([this](){m_task.execute();});
-	facetAngle.addCallback([this](){m_task.execute();});
-	facetSize.addCallback([this](){m_task.execute();});
-	facetApproximation.addCallback([this](){m_task.execute();});
-	cellRatio.addCallback([this](){m_task.execute();});
-	cellSize.addCallback([this](){m_task.execute();});
-#if CGAL_VERSION_NR >= CGAL_VERSION_NUMBER(3,8,0)
-    sharpEdgeAngle.addCallback([this](){m_task.execute();});
-    sharpEdgeSize.addCallback([this](){m_task.execute();});
-#endif
-	odt.addCallback([this](){m_task.execute();});
-	lloyd.addCallback([this](){m_task.execute();});
-	perturb.addCallback([this](){m_task.execute();});
-	exude.addCallback([this](){m_task.execute();});
-	odt_max_it.addCallback([this](){m_task.execute();});
-	lloyd_max_it.addCallback([this](){m_task.execute();});
-	perturb_max_time.addCallback([this](){m_task.execute();});
-	exude_max_time.addCallback([this](){m_task.execute();});
+    installTask("execute", std::bind(&MeshGenerationFromPolyhedron::execute,this,std::placeholders::_1))
+    .addRequirements<core::TaskRequirement_Connected>({&f_X0, &f_newX0, &f_tetrahedra})
+    .addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification>>({&f_X0, &f_triangles, &f_quads })
+    .addInputs<core::TaskInput_OnTaskValidation>()
+    .addInputs<core::TaskInput_OnModification>({&cellSize,&facetAngle,&facetSize,&facetApproximation,&cellRatio,&cellSize,
+                                            #if CGAL_VERSION_NR >= CGAL_VERSION_NUMBER(3,8,0)
+                                                &sharpEdgeAngle,&sharpEdgeSize,
+                                            #endif
+                                                &odt,&lloyd,&perturb,&exude,&odt_max_it,&lloyd_max_it,&perturb_max_time,&exude_max_time
+                                               });
 }
 
 template<class T1, class T2> bool compare_pair_first(const std::pair<T1,T2>& e1, const std::pair<T1,T2>& e2)
@@ -143,7 +130,7 @@ void printStats(C3t3& c3t3, Obj* /*obj*/, const char* step = "")
                   << " - well-centered tetra = " << ((double)nb_in/(double)c3t3.number_of_cells())*100 << "%"<< std::endl;
 }
 
-void MeshGenerationFromPolyhedron::execute()
+void MeshGenerationFromPolyhedron::execute(core::TaskEvent *)
 {
     // Domain
     // (we use exact intersection computation with Robust_intersection_traits_3)

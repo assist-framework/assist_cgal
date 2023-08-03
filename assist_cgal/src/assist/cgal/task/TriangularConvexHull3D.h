@@ -58,7 +58,7 @@ public:
     TriangularConvexHull3D();
     virtual ~TriangularConvexHull3D() = default;
 
-    virtual void execute();
+    virtual void execute(core::TaskEvent *);
 
     //Inputs
     core::DataLinkIn<VecCoord> f_X0; ///< Rest position coordinates of the degrees of freedom

@@ -30,7 +30,7 @@ public:
     MeshExporter();
     ~MeshExporter() = default;
 
-    virtual void execute();
+    virtual void execute(core::TaskEvent *);
 
 
     void write() ;

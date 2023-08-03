@@ -58,7 +58,7 @@ public:
 	Refine2DMesh();
 	virtual ~Refine2DMesh() = default;
 
-    virtual void execute();
+    virtual void execute(core::TaskEvent *);
 
     //    void draw(const sofa::core::visual::VisualParams*) override;
 
@@ -86,8 +86,6 @@ public:
     core::Params<bool> p_viewSeedPoints;
     core::Params<bool> p_viewRegionPoints;
     core::Params<bool> p_useInteriorPoints;
-
-    core::LocalTask::SPtr m_task;
 
 };
 

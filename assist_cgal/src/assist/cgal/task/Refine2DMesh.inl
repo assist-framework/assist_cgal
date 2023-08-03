@@ -64,25 +64,19 @@ namespace assist::cgal
     , p_shapeCriteria(initParams(&p_shapeCriteria, 0.125, "shapeCriteria", "Shape Criteria"))
     , p_viewSeedPoints(initParams(&p_viewSeedPoints, false, "viewSeedPoints", "Display Seed Points"))
     , p_viewRegionPoints(initParams(&p_viewRegionPoints, false, "viewRegionPoints", "Display Region Points"))
-	, p_useInteriorPoints( initParams (&p_useInteriorPoints, true, "useInteriorPoints", "should inputs points not on boundaries be input to the meshing algorithm"))
-    {
-
-
-		m_task = installTask( std::bind(&Refine2DMesh::execute,this))
-				.addRequirements<core::TaskRequirement_Connected>({&d_points, &d_edges, &d_edgesData1,
-																   &d_edgesData2, &d_seedPoints, &d_regionPoints,
-																   &d_newPoints, &d_newTriangles, &d_newEdges,
-																   &d_newEdgesData1, &d_newEdgesData2, &d_trianglesRegion,
-																   &d_newBdPoints})
-				.addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification>>({&d_points, &d_edges, &d_edgesData1,&d_edgesData2, &d_seedPoints, &d_regionPoints })
-				.addInputs<core::TaskInput_OnTaskValidation>();
-
-		p_useInteriorPoints.addCallback([&](){m_task.execute();});
-
+    , p_useInteriorPoints( initParams (&p_useInteriorPoints, true, "useInteriorPoints", "should inputs points not on boundaries be input to the meshing algorithm")) {
+        installTask("execute", std::bind(&Refine2DMesh::execute,this,std::placeholders::_1))
+        .addRequirements<core::TaskRequirement_Connected>({&d_points, &d_edges, &d_edgesData1,
+                                                           &d_edgesData2, &d_seedPoints, &d_regionPoints,
+                                                           &d_newPoints, &d_newTriangles, &d_newEdges,
+                                                           &d_newEdgesData1, &d_newEdgesData2, &d_trianglesRegion,
+                                                           &d_newBdPoints})
+        .addInputs<core::TaskInput_OnModification>({&p_useInteriorPoints, &d_points, &d_edges, &d_edgesData1,&d_edgesData2, &d_seedPoints, &d_regionPoints })
+        .addInputs<core::TaskInput_OnTaskValidation>();
     }
     
 
-    void Refine2DMesh::execute()
+    void Refine2DMesh::execute(core::TaskEvent* )
     {
         typedef CGAL::Exact_predicates_inexact_constructions_kernel K;
         typedef CGAL::Triangulation_vertex_base_with_id_2<K> Vb;
