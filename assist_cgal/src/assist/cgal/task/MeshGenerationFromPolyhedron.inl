@@ -89,15 +89,16 @@ MeshGenerationFromPolyhedron::MeshGenerationFromPolyhedron()
 
 
     installTask("execute", std::bind(&MeshGenerationFromPolyhedron::execute,this,std::placeholders::_1))
-    .addRequirements<core::TaskRequirement_Connected>({&f_X0, &f_newX0, &f_tetrahedra})
-    .addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification>>({&f_X0, &f_triangles, &f_quads })
-    .addInputs<core::TaskInput_OnTaskValidation>()
-    .addInputs<core::TaskInput_OnModification>({&cellSize,&facetAngle,&facetSize,&facetApproximation,&cellRatio,&cellSize,
-                                            #if CGAL_VERSION_NR >= CGAL_VERSION_NUMBER(3,8,0)
+    .addRequirements(core::TaskRequirement_Connected::create({&f_X0, &f_newX0, &f_tetrahedra}))
+    .addInputs(core::TaskInput_OnModification::create({&f_X0, &f_triangles, &f_quads }))
+    .addInputs(core::TaskInput_OnTaskValidation::create())
+    .addInputs(core::TaskInput_OnModification::create({&cellSize,&facetAngle,&facetSize,&facetApproximation,&cellRatio,&cellSize,
+#if CGAL_VERSION_NR >= CGAL_VERSION_NUMBER(3,8,0)
                                                 &sharpEdgeAngle,&sharpEdgeSize,
-                                            #endif
+#endif
                                                 &odt,&lloyd,&perturb,&exude,&odt_max_it,&lloyd_max_it,&perturb_max_time,&exude_max_time
-                                               });
+                                               }))
+    ;
 }
 
 template<class T1, class T2> bool compare_pair_first(const std::pair<T1,T2>& e1, const std::pair<T1,T2>& e2)

@@ -19,9 +19,10 @@ MeshExporter::MeshExporter()
     , d_hexas( initLink(&d_hexas,  "hexas", "write hexa topology"))
 {
     installTask("execute", std::bind(&MeshExporter::execute,this,std::placeholders::_1))
-	.addRequirements<core::TaskRequirement_Connected>({&d_position})
-    .addInputs<core::TaskInput_OnModification>({&d_position,&d_edges,&d_triangles,&d_quads,&d_tetras,&d_hexas })
-	.addInputs<core::TaskInput_OnTaskValidation>();
+    .addRequirements(core::TaskRequirement_Connected::create({&d_position}))
+    .addInputs(core::TaskInput_OnModification::create({&d_position,&d_edges,&d_triangles,&d_quads,&d_tetras,&d_hexas }))
+    .addInputs(core::TaskInput_OnTaskValidation::create())
+    ;
 
 }
 

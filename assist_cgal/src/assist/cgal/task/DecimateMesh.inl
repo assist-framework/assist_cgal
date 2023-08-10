@@ -43,9 +43,10 @@ DecimateMesh::DecimateMesh()
 {
 
     installTask("execute", std::bind(&DecimateMesh::execute,this,std::placeholders::_1))
-    .addRequirements<core::TaskRequirement_Connected>({&d_inVertices,&d_inTriangles,&d_outVertices,&d_outTriangles,&d_outNormals})
-    .addInputs<core::TaskInput_OnTaskValidation>()
-    .addInputs<core::TaskInput_OnModification>({&d_edgesTarget,&d_edgesRatio});
+    .addRequirements(core::TaskRequirement_Connected::create({&d_inVertices,&d_inTriangles,&d_outVertices,&d_outTriangles,&d_outNormals}))
+    .addInputs(core::TaskInput_OnTaskValidation::create())
+    .addInputs(core::TaskInput_OnModification::create({&d_edgesTarget,&d_edgesRatio}))
+    ;
 }
 
 

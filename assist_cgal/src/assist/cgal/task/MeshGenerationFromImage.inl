@@ -44,13 +44,13 @@ MeshGenerationFromImage::MeshGenerationFromImage()
 {
 
     installTask("execute", std::bind(&MeshGenerationFromImage::execute,this,std::placeholders::_1))
-    .addRequirements<core::TaskRequirement_Connected>({&d_image,&d_transform,&d_features,
+    .addRequirements(core::TaskRequirement_Connected::create({&d_image,&d_transform,&d_features,
                                                        &d_newX0,&d_tetrahedra,&d_tetraDomain,
                                                        &d_outputCellData,&d_label,&d_labelCellSize,
-                                                       &d_labelCellData})
-    .addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification>>({&d_image })
-    .addInputs<core::TaskInput_OnTaskValidation>();
-
+                                                       &d_labelCellData}))
+    .addInputs(core::TaskInput_OnModification::create({&d_image }))
+    .addInputs(core::TaskInput_OnTaskValidation::create())
+    ;
 }
 
 template<class T1, class T2> bool compare_pair_first(const std::pair<T1,T2>& e1, const std::pair<T1,T2>& e2)
