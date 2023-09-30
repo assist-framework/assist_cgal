@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.5)
 project(assist_cgal)
-cmake_policy(SET CMP0074 OLD)
+cmake_policy(SET CMP0074 NEW)
 
 set(CMAKE_CXX_STANDARD 17)
 add_compile_options(-Wall -Wextra -Wpedantic)
