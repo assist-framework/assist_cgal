@@ -29,6 +29,7 @@
 #include <assist/image/data/ImageTransform.h>
 //#include <ros2/cimg/CImgData.h>
 
+
 #include <CGAL/version.h>
 #include <CGAL/Exact_predicates_inexact_constructions_kernel.h>
 #include <CGAL/Mesh_triangulation_3.h>
@@ -42,6 +43,7 @@
 #include <CGAL/Weighted_point_3.h>
 #include <assist/core/type/vector.h>
 #include <assist/core/model/TaskPolicy.h>
+
 
 //CGAL
 typedef CGAL::Exact_predicates_inexact_constructions_kernel K;
@@ -62,7 +64,12 @@ public:
     typedef std::vector<Vec4u> SeqTetrahedra;
 	// Domain
     // (we use exact intersection computation with Robust_intersection_traits_3)
+
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
     typedef CGAL::Mesh_domain_with_polyline_features_3<CGAL::Labeled_image_mesh_domain_3<CGAL::Image_3,K> >    Mesh_domain;
+#pragma GCC diagnostic pop
+
     typedef K::Point_3 Point3;
 
     typedef std::vector<Point3>	 Polyline;
