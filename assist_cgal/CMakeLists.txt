@@ -29,10 +29,4 @@ find_package(CGAL REQUIRED COMPONENTS ImageIO)
 add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES})
 target_link_libraries(${PROJECT_NAME} assist_core assist_image assist_cimg CGAL::CGAL CGAL::CGAL_ImageIO)
 
-create_package()
-
-
-
-
-
-
+assist_create_plugin(${PROJECT_NAME})
