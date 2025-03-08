@@ -42,11 +42,20 @@ DecimateMesh::DecimateMesh()
     , d_outNormals(initLink(&d_outNormals, "outputNormals", "New normals after decimation") )
 {
 
-    installTask("execute", std::bind(&DecimateMesh::execute,this,std::placeholders::_1))
+    m_localTask = installTask("execute", std::bind(&DecimateMesh::execute,this,std::placeholders::_1))
     .addRequirements(core::TaskRequirement_Connected::create({&d_inVertices,&d_inTriangles,&d_outVertices,&d_outTriangles,&d_outNormals}))
     .addInputs(core::TaskInput_OnTaskValidation::create())
-    .addInputs(core::TaskInput_OnModification::create({&d_edgesTarget,&d_edgesRatio}))
     ;
+
+    auto callback = [this]() {
+        if (m_localTask->isRequirementMet())
+            m_localTask->execute(NULL);
+    };
+
+    d_edgesTarget.addCallback(callback);
+    d_edgesRatio.addCallback(callback);
+
+
 }
 
 

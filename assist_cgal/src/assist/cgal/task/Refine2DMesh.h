@@ -86,7 +86,8 @@ public:
     core::Params<bool> p_viewSeedPoints;
     core::Params<bool> p_viewRegionPoints;
     core::Params<bool> p_useInteriorPoints;
-
+private:
+    core::LocalTask::SPtr m_localTask;
 };
 
 

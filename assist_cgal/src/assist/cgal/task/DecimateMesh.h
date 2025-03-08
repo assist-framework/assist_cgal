@@ -106,6 +106,8 @@ public:
     core::DataLinkOut<SeqTriangles> d_outTriangles; ///< New triangles after decimation
     core::DataLinkOut< std::vector<Vec3> > d_outNormals; ///< New normals after decimation
 
+private:
+    core::LocalTask::SPtr m_localTask;
 };
 
 

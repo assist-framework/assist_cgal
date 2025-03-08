@@ -172,6 +172,9 @@ public:
             }
         }
     };
+
+private:
+    core::LocalTask::SPtr m_localTask;
 };
 
 

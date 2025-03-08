@@ -86,19 +86,36 @@ MeshGenerationFromPolyhedron::MeshGenerationFromPolyhedron()
 //    , drawTetras(initData(&drawTetras, false, "drawTetras", "display generated tetra mesh"))
 //    , drawSurface(initData(&drawSurface, false, "drawSurface", "display input surface mesh"))
 {
-
-
-    installTask("execute", std::bind(&MeshGenerationFromPolyhedron::execute,this,std::placeholders::_1))
+    m_localTask = installTask("execute", std::bind(&MeshGenerationFromPolyhedron::execute,this,std::placeholders::_1))
     .addRequirements(core::TaskRequirement_Connected::create({&f_X0, &f_newX0, &f_tetrahedra}))
     .addInputs(core::TaskInput_OnModification::create({&f_X0, &f_triangles, &f_quads }))
     .addInputs(core::TaskInput_OnTaskValidation::create())
-    .addInputs(core::TaskInput_OnModification::create({&cellSize,&facetAngle,&facetSize,&facetApproximation,&cellRatio,&cellSize,
-#if CGAL_VERSION_NR >= CGAL_VERSION_NUMBER(3,8,0)
-                                                &sharpEdgeAngle,&sharpEdgeSize,
-#endif
-                                                &odt,&lloyd,&perturb,&exude,&odt_max_it,&lloyd_max_it,&perturb_max_time,&exude_max_time
-                                               }))
     ;
+
+    auto callback = [this]() {
+        if (m_localTask->isRequirementMet())
+            m_localTask->execute(NULL);
+    };
+
+    cellSize.addCallback(callback);
+    facetAngle.addCallback(callback);
+    facetSize.addCallback(callback);
+    facetApproximation.addCallback(callback);
+    cellRatio.addCallback(callback);
+    cellSize.addCallback(callback);
+#if CGAL_VERSION_NR >= CGAL_VERSION_NUMBER(3,8,0)
+    sharpEdgeAngle.addCallback(callback);
+    sharpEdgeSize.addCallback(callback);
+#endif
+    odt.addCallback(callback);
+    lloyd.addCallback(callback);
+    perturb.addCallback(callback);
+    exude.addCallback(callback);
+    odt_max_it.addCallback(callback);
+    lloyd_max_it.addCallback(callback);
+    perturb_max_time.addCallback(callback);
+    exude_max_time.addCallback(callback);
+
 }
 
 template<class T1, class T2> bool compare_pair_first(const std::pair<T1,T2>& e1, const std::pair<T1,T2>& e2)
