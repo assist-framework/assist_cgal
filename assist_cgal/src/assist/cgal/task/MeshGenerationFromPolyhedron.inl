@@ -97,24 +97,24 @@ MeshGenerationFromPolyhedron::MeshGenerationFromPolyhedron()
             m_localTask->execute(NULL);
     };
 
-    cellSize.addCallback(callback);
-    facetAngle.addCallback(callback);
-    facetSize.addCallback(callback);
-    facetApproximation.addCallback(callback);
-    cellRatio.addCallback(callback);
-    cellSize.addCallback(callback);
+    cellSize.addCallback(this,callback);
+    facetAngle.addCallback(this,callback);
+    facetSize.addCallback(this,callback);
+    facetApproximation.addCallback(this,callback);
+    cellRatio.addCallback(this,callback);
+    cellSize.addCallback(this,callback);
 #if CGAL_VERSION_NR >= CGAL_VERSION_NUMBER(3,8,0)
-    sharpEdgeAngle.addCallback(callback);
-    sharpEdgeSize.addCallback(callback);
+    sharpEdgeAngle.addCallback(this,callback);
+    sharpEdgeSize.addCallback(this,callback);
 #endif
-    odt.addCallback(callback);
-    lloyd.addCallback(callback);
-    perturb.addCallback(callback);
-    exude.addCallback(callback);
-    odt_max_it.addCallback(callback);
-    lloyd_max_it.addCallback(callback);
-    perturb_max_time.addCallback(callback);
-    exude_max_time.addCallback(callback);
+    odt.addCallback(this,callback);
+    lloyd.addCallback(this,callback);
+    perturb.addCallback(this,callback);
+    exude.addCallback(this,callback);
+    odt_max_it.addCallback(this,callback);
+    lloyd_max_it.addCallback(this,callback);
+    perturb_max_time.addCallback(this,callback);
+    exude_max_time.addCallback(this,callback);
 
 }
 

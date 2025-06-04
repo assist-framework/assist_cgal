@@ -52,8 +52,8 @@ DecimateMesh::DecimateMesh()
             m_localTask->execute(NULL);
     };
 
-    d_edgesTarget.addCallback(callback);
-    d_edgesRatio.addCallback(callback);
+    d_edgesTarget.addCallback(this,callback);
+    d_edgesRatio.addCallback(this,callback);
 
 
 }

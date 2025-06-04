@@ -82,7 +82,7 @@ namespace assist::cgal
                 m_localTask->execute(NULL);
         };
 
-        p_useInteriorPoints.addCallback(callback);
+        p_useInteriorPoints.addCallback(this,callback);
     }
     
 
