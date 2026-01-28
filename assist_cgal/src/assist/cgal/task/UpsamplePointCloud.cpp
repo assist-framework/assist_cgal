@@ -47,10 +47,10 @@ typedef CGAL::Sequential_tag Concurrency_tag; // edge_aware_upsample_point_set d
 
 
 UpsamplePointCloud::UpsamplePointCloud()
-    : d_positionsIn(initLink (&d_positionsIn, "position", "Input point cloud positions"))
-    , d_normalsIn(initLink (&d_normalsIn, "normals", "Input point cloud normals"))
-    , d_positionsOut(initLink (&d_positionsOut, "outputPosition", "Output denser point cloud positions"))
-    , d_normalsOut(initLink (&d_normalsOut, "outputNormals", "Output normals of denser point cloud"))
+    : d_positionsIn(_init("position", "Input point cloud positions"))
+    , d_normalsIn(_init("normals", "Input point cloud normals"))
+    , d_positionsOut(_init("outputPosition", "Output denser point cloud positions"))
+    , d_normalsOut(_init("outputNormals", "Output normals of denser point cloud"))
 {
     installTask("execute", std::bind(&UpsamplePointCloud::execute,this,std::placeholders::_1))
     .addRequirements(core::TaskRequirement_Connected::create({&d_positionsIn, &d_normalsIn, &d_positionsOut, &d_normalsOut}))
