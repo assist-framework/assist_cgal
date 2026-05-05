@@ -1,0 +1,617 @@
+{
+    "dependencies": "assist_core;assist_image;assist_cimg",
+    "module": "assist_cgal",
+    "sources": {
+        "src/assist/cgal/task/DecimateMesh.cpp": {
+            "factories": {
+                "core::ObjectFactory": {
+                    "RegisterObject": [
+                        {
+                            "class": "DecimateMesh",
+                            "params": [
+                                "\"DecimateMesh\""
+                            ]
+                        }
+                    ]
+                }
+            },
+            "file_hash": "ee7a4fc55342fde4",
+            "include_path": "assist/cgal/task/DecimateMesh.cpp"
+        },
+        "src/assist/cgal/task/DecimateMesh.h": {
+            "classes": {
+                "DecimateMesh": {
+                    "bases": [
+                        "core::SimpleTaskNode",
+                        "core::TaskRequirement_Connected",
+                        "core::TaskInput_OnModification",
+                        "core::TaskInput_OnTaskValidation",
+                        "CGAL::Modifier_base<HDS>"
+                    ],
+                    "constructors": [
+                        {
+                            "base_calls": [],
+                            "initializers": [
+                                "core::TaskRequirement_Connected(&d_inVertices,&d_inTriangles,&d_outVertices,&d_outTriangles,&d_outNormals)",
+                                "core::TaskInput_OnModification(&d_edgesTarget,&d_edgesRatio)",
+                                "d_inVertices(_init(\"inputVertices\", \"List of vertices\"))",
+                                "d_inTriangles(_init(\"inputTriangles\", \"List of triangles\"))",
+                                "d_edgesTarget(_init(\"targetedNumberOfEdges\", \"Desired number of edges after simplification\"))",
+                                "d_edgesRatio(_init(\"targetedRatioOfEdges\", \"Ratio between the number of edges and number of initial edges\"))",
+                                "d_outVertices(_init(\"outputPoints\", \"New vertices after decimation\") )",
+                                "d_outTriangles(_init(\"outputTriangles\", \"New triangles after decimation\") )",
+                                "d_outNormals(_init(\"outputNormals\", \"New normals after decimation\") )"
+                            ]
+                        }
+                    ],
+                    "members": {
+                        "d_edgesRatio": "core::Params<float>",
+                        "d_edgesTarget": "core::Params<int>",
+                        "d_inTriangles": "core::DataLinkIn<SeqTriangles>",
+                        "d_inVertices": "core::DataLinkIn<VecCoord>",
+                        "d_outNormals": "core::DataLinkOut< std::vector<Vec3> >",
+                        "d_outTriangles": "core::DataLinkOut<SeqTriangles>",
+                        "d_outVertices": "core::DataLinkOut<VecCoord>",
+                        "m_triangles": "DecimateMesh::SeqTriangles",
+                        "m_vertices": "DecimateMesh::VecCoord"
+                    },
+                    "methods": [
+                        "geometry_to_surface_op(const DecimateMesh::VecCoord &vertices, const DecimateMesh::SeqTriangles &triangles)",
+                        "void operator()( HDS& hds)",
+                        "DecimateMesh()",
+                        "void on_modification(core::TaskEvent_Modification *) override",
+                        "void on_validation(core::TaskEvent_TaskValidation *) override",
+                        "void execute()",
+                        "void computeNormals()",
+                        "void geometry_to_surface(Surface &s)",
+                        "void surface_to_geometry(Surface &s)",
+                        "bool testVertexAndFindIndex(const Vec3 &vertex, int &index)"
+                    ],
+                    "namespace": "assist::cgal"
+                },
+                "geometry_to_surface_op": {
+                    "bases": [
+                        "CGAL::Modifier_base<HDS>"
+                    ],
+                    "internal-class": "DecimateMesh",
+                    "members": {
+                        "m_triangles": "DecimateMesh::SeqTriangles",
+                        "m_vertices": "DecimateMesh::VecCoord"
+                    },
+                    "methods": [
+                        "geometry_to_surface_op(const DecimateMesh::VecCoord &vertices, const DecimateMesh::SeqTriangles &triangles)",
+                        "void operator()( HDS& hds)"
+                    ],
+                    "namespace": "assist::cgal"
+                }
+            },
+            "file_hash": "471dd03aea171322",
+            "include_path": "assist/cgal/task/DecimateMesh.h"
+        },
+        "src/assist/cgal/task/DecimateMesh.inl": {
+            "file_hash": "1a5954b9350e4fbd",
+            "include_path": "assist/cgal/task/DecimateMesh.inl"
+        },
+        "src/assist/cgal/task/MeshExporter.cpp": {
+            "factories": {
+                "assist::core::ObjectFactory": {
+                    "RegisterObject": [
+                        {
+                            "class": "MeshExporter",
+                            "params": [
+                                "\"MeshExporter\""
+                            ]
+                        }
+                    ]
+                }
+            },
+            "file_hash": "ede37437922dc2ad",
+            "include_path": "assist/cgal/task/MeshExporter.cpp"
+        },
+        "src/assist/cgal/task/MeshExporter.h": {
+            "classes": {
+                "MeshExporter": {
+                    "bases": [
+                        "core::SimpleTaskNode",
+                        "core::TaskRequirement_Connected",
+                        "core::TaskInput_OnModification",
+                        "core::TaskInput_OnTaskValidation"
+                    ],
+                    "constructors": [
+                        {
+                            "base_calls": [],
+                            "initializers": [
+                                "core::TaskRequirement_Connected(&d_position)",
+                                "core::TaskInput_OnModification(&d_position,&d_edges,&d_triangles,&d_quads,&d_tetras,&d_hexas)",
+                                "d_fileFormat( _init(std::string(\"vtk\"), \"format\", \"File format to use\"))",
+                                "d_filename( _init(\"filename\", \"points position (will use points from topology or mechanical state if this is empty)\"))",
+                                "d_position( _init(\"position\", \"points position (will use points from topology or mechanical state if this is empty)\"))",
+                                "d_edges( _init(\"edges\", \"write edge topology\"))",
+                                "d_triangles( _init(\"triangles\", \"write triangle topology\"))",
+                                "d_quads( _init(\"quads\", \"write quad topology\"))",
+                                "d_tetras( _init(\"tetras\", \"write tetra topology\"))",
+                                "d_hexas( _init(\"hexas\", \"write hexa topology\"))"
+                            ]
+                        }
+                    ],
+                    "members": {
+                        "d_edges": "core::DataLinkIn<std::vector<Vec2u> >",
+                        "d_fileFormat": "core::Params<std::string>",
+                        "d_filename": "core::Params<std::string>",
+                        "d_hexas": "core::DataLinkIn<std::vector<Vec8u> >",
+                        "d_position": "core::DataLinkIn<std::vector<Vec3d> >",
+                        "d_quads": "core::DataLinkIn<std::vector<Vec4u> >",
+                        "d_tetras": "core::DataLinkIn<std::vector<Vec4u> >",
+                        "d_triangles": "core::DataLinkIn<std::vector<Vec2u> >"
+                    },
+                    "methods": [
+                        "MeshExporter()",
+                        "void on_modification(core::TaskEvent_Modification *) override",
+                        "void on_validation(core::TaskEvent_TaskValidation *) override",
+                        "void execute()",
+                        "bool writeMeshVTKXML()",
+                        "bool writeMeshVTK()"
+                    ],
+                    "namespace": "assist::cgal"
+                }
+            },
+            "file_hash": "387c5fa113d906da",
+            "include_path": "assist/cgal/task/MeshExporter.h"
+        },
+        "src/assist/cgal/task/MeshExporter.inl": {
+            "file_hash": "bf227c6a728d2412",
+            "include_path": "assist/cgal/task/MeshExporter.inl"
+        },
+        "src/assist/cgal/task/MeshGenerationFromImage.cpp": {
+            "factories": {
+                "core::ObjectFactory": {
+                    "RegisterObject": [
+                        {
+                            "class": "MeshGenerationFromImage",
+                            "params": [
+                                "\"MeshGenerationFromImage\""
+                            ]
+                        }
+                    ]
+                }
+            },
+            "file_hash": "f6ef1537b94fa5ed",
+            "include_path": "assist/cgal/task/MeshGenerationFromImage.cpp"
+        },
+        "src/assist/cgal/task/MeshGenerationFromImage.h": {
+            "classes": {
+                "MeshGenerationFromImage": {
+                    "bases": [
+                        "core::SimpleTaskNode",
+                        "core::TaskRequirement_Connected",
+                        "core::TaskInput_OnModification",
+                        "core::TaskInput_OnTaskValidation"
+                    ],
+                    "constructors": [
+                        {
+                            "base_calls": [],
+                            "initializers": [
+                                "core::TaskRequirement_Connected(&d_image,&d_transform,&d_features)",
+                                "core::TaskInput_OnModification(&d_image)",
+                                "d_image(_init(\"image\",\"image input\"))",
+                                "d_transform(_init(\"transform\" , \"12-param vector for trans, rot, scale, ...\"))",
+                                "d_features( _init (\"features\", \"features (1D) that will be preserved in the mesh\"))",
+                                "d_newX0( _init (\"outputPoints\", \"New Rest position coordinates from the tetrahedral generation\"))",
+                                "d_tetrahedra(_init(\"outputTetras\", \"List of tetrahedra\"))",
+                                "d_tetraDomain(_init(\"outputTetrasDomains\", \"domain of each tetrahedron\"))",
+                                "d_outputCellData(_init(\"outputCellData\", \"Output cell data\"))",
+                                "d_label(_init(\"label\", \"label to be resized to a specific cellSize\"))",
+                                "d_labelCellSize(_init(\"labelCellSize\", \"Uniform upper bound for the circumradii of the tetrahedra in the mesh by label\"))",
+                                "d_labelCellData(_init(\"labelCellData\", \"1D cell data by label\"))",
+                                "d_edgeSize(_init(2.0, \"edgeSize\", \"Edge size criterium (needed for polyline features\"))",
+                                "d_facetAngle(_init(25.0, \"facetAngle\", \"Lower bound for the angle in degrees of the surface mesh facets\"))",
+                                "d_facetSize(_init(0.15, \"facetSize\", \"Uniform upper bound for the radius of the surface Delaunay balls\"))",
+                                "d_facetApproximation(_init(0.008, \"facetApproximation\", \"Upper bound for the center-center distances of the surface mesh facets\"))",
+                                "d_cellRatio(_init(4.0, \"cellRatio\", \"Upper bound for the radius-edge ratio of the tetrahedra\"))",
+                                "d_cellSize(_init(1.0, \"cellSize\", \"Uniform upper bound for the circumradii of the tetrahedra in the mesh\"))",
+                                "d_odt(_init(false, \"odt\", \"activate odt optimization\"))",
+                                "d_lloyd(_init(false, \"lloyd\", \"activate lloyd optimization\"))",
+                                "d_perturb(_init(false, \"perturb\", \"activate perturb optimization\"))",
+                                "d_exude(_init(false, \"exude\", \"activate exude optimization\"))",
+                                "d_odtMaxIt(_init(200, \"odt_max_it\", \"odt max iteration number\"))",
+                                "d_lloydMaxIt(_init(200, \"lloyd_max_it\", \"lloyd max iteration number\"))",
+                                "d_perturbMaxTime(_init(20.0, \"perturb_max_time\", \"perturb maxtime\"))",
+                                "d_exudeMaxTime(_init(20.0, \"exude_max_time\", \"exude max time\"))",
+                                "d_ordering(_init(0, \"ordering\", \"Output points and elements ordering (0 = none, 1 = longest bbox axis)\"))",
+                                "d_frozen(_init(false, \"frozen\", \"true to prohibit recomputations of the mesh\"))"
+                            ]
+                        }
+                    ],
+                    "members": {
+                        "d_cellRatio": "core::Params<double>",
+                        "d_cellSize": "core::Params<double>",
+                        "d_edgeSize": "core::Params<double>",
+                        "d_exude": "core::Params<bool>",
+                        "d_exudeMaxTime": "core::Params<double>",
+                        "d_facetAngle": "core::Params<double>",
+                        "d_facetApproximation": "core::Params<double>",
+                        "d_facetSize": "core::Params<double>",
+                        "d_features": "core::DataLinkIn<std::vector<Vec3d>>",
+                        "d_frozen": "core::Params<bool>",
+                        "d_image": "core::DataLinkIn< image::BaseImageData>",
+                        "d_label": "core::DataOut< std::vector<int> >",
+                        "d_labelCellData": "core::DataOut< std::vector<double> >",
+                        "d_labelCellSize": "core::DataOut< std::vector<double> >",
+                        "d_lloyd": "core::Params<bool>",
+                        "d_lloydMaxIt": "core::Params<int>",
+                        "d_newX0": "core::DataOut<std::vector<Vec3d> >",
+                        "d_odt": "core::Params<bool>",
+                        "d_odtMaxIt": "core::Params<int>",
+                        "d_ordering": "core::Params<int>",
+                        "d_outputCellData": "core::DataOut<std::vector<double> >",
+                        "d_perturb": "core::Params<bool>",
+                        "d_perturbMaxTime": "core::Params<double>",
+                        "d_tetraDomain": "core::DataOut<std::vector<int> >",
+                        "d_tetrahedra": "core::DataOut<std::vector<Vec4u> >",
+                        "d_transform": "core::DataLinkIn< image::ImageTransform >",
+                        "m_tetraDomainLabels": "std::vector<int>"
+                    },
+                    "methods": [
+                        "MeshGenerationFromImage()",
+                        "int countWellCentered(C3t3& c3t3)",
+                        "void printStats(C3t3& c3t3, Obj* , const char* step = \"\")",
+                        "void on_modification(core::TaskEvent_Modification *) override",
+                        "void on_validation(core::TaskEvent_TaskValidation *) override",
+                        "void execute()"
+                    ],
+                    "namespace": "assist::cgal"
+                }
+            },
+            "file_hash": "55cd807f2d17c56d",
+            "include_path": "assist/cgal/task/MeshGenerationFromImage.h"
+        },
+        "src/assist/cgal/task/MeshGenerationFromImage.inl": {
+            "file_hash": "c50749cbc8d93a80",
+            "include_path": "assist/cgal/task/MeshGenerationFromImage.inl"
+        },
+        "src/assist/cgal/task/MeshGenerationFromPolyhedron.cpp": {
+            "factories": {
+                "core::ObjectFactory": {
+                    "RegisterObject": [
+                        {
+                            "class": "MeshGenerationFromPolyhedron",
+                            "params": [
+                                "\"MeshGenerationFromPolyhedron\""
+                            ]
+                        }
+                    ]
+                }
+            },
+            "file_hash": "9067ff4cb94c340a",
+            "include_path": "assist/cgal/task/MeshGenerationFromPolyhedron.cpp"
+        },
+        "src/assist/cgal/task/MeshGenerationFromPolyhedron.h": {
+            "classes": {
+                "AddTriangles": {
+                    "bases": [
+                        "CGAL::Modifier_base<HDS>"
+                    ],
+                    "constructors": [
+                        {
+                            "base_calls": [],
+                            "initializers": [
+                                "points(points)",
+                                "triangles(triangles)",
+                                "quads(quads)"
+                            ]
+                        }
+                    ],
+                    "internal-class": "MeshGenerationFromPolyhedron",
+                    "methods": [
+                        "AddTriangles(const VecCoord& points, const SeqTriangles& triangles, const SeqQuads& quads)",
+                        "void operator()( HDS& hds)"
+                    ],
+                    "namespace": "assist::cgal"
+                },
+                "MeshGenerationFromPolyhedron": {
+                    "bases": [
+                        "core::SimpleTaskNode",
+                        "core::TaskRequirement_Connected",
+                        "core::TaskInput_OnModification",
+                        "core::TaskInput_OnTaskValidation",
+                        "CGAL::Modifier_base<HDS>"
+                    ],
+                    "constructors": [
+                        {
+                            "base_calls": [],
+                            "initializers": [
+                                "core::TaskRequirement_Connected(&f_X0)",
+                                "core::TaskInput_OnModification(&f_X0, &f_newX0, &f_tetrahedra,&cellSize,&facetAngle,&facetSize,&facetApproximation,&cellRatio,&cellSize,\n                                          &sharpEdgeAngle,&sharpEdgeSize,\n                                          &odt,&lloyd,&perturb,&exude,&odt_max_it,&lloyd_max_it,&perturb_max_time,&exude_max_time)",
+                                "f_X0( _init (\"inputPoints\", \"Rest position coordinates of the degrees of freedom\"))",
+                                "f_triangles(_init(\"inputTriangles\", \"List of triangles\"))",
+                                "f_quads(_init(\"inputQuads\", \"List of quads (if no triangles) \"))",
+                                "f_newX0( _init (\"outputPoints\", \"New Rest position coordinates from the tetrahedral generation\"))",
+                                "f_tetrahedra(_init(\"outputTetras\", \"List of tetrahedra\"))",
+                                "frozen(_init(false, \"frozen\", \"true to prohibit recomputations of the mesh\"))",
+                                "facetAngle(_init(25.0, \"facetAngle\", \"Lower bound for the angle in degrees of the surface mesh facets\"))",
+                                "facetSize(_init(0.15, \"facetSize\", \"Uniform upper bound for the radius of the surface Delaunay balls\"))",
+                                "facetApproximation(_init(0.008, \"facetApproximation\", \"Upper bound for the center-center distances of the surface mesh facets\"))",
+                                "cellRatio(_init(4.0, \"cellRatio\", \"Upper bound for the radius-edge ratio of the tetrahedra\"))",
+                                "cellSize(_init(0.2, \"cellSize\", \"Uniform upper bound for the circumradii of the tetrahedra in the mesh\"))",
+                                "sharpEdgeAngle(_init(120.0, \"sharpEdgeAngle\", \"Threshold angle to detect sharp edges in input surface (activated with CGAL 3.8+ if sharpEdgeSize > 0)\"))",
+                                "sharpEdgeSize(_init(0.0, \"sharpEdgeSize\", \"Meshing size for sharp feature edges (activated with CGAL 3.8+ if sharpEdgeSize > 0)\"))",
+                                "odt(_init(false, \"odt\", \"activate odt optimization\"))",
+                                "lloyd(_init(false, \"lloyd\", \"activate lloyd optimization\"))",
+                                "perturb(_init(false, \"perturb\", \"activate perturb optimization\"))",
+                                "exude(_init(false, \"exude\", \"activate exude optimization\"))",
+                                "odt_max_it(_init(200, \"odt_max_it\", \"odt max iteration number\"))",
+                                "lloyd_max_it(_init(200, \"lloyd_max_it\", \"lloyd max iteration number\"))",
+                                "perturb_max_time(_init(20.0, \"perturb_max_time\", \"perturb maxtime\"))",
+                                "exude_max_time(_init(20.0, \"exude_max_time\", \"exude max time\"))",
+                                "ordering(_init(0, \"ordering\", \"output points and elements ordering (0 = none, 1 = longest bbox axis)\"))",
+                                "constantMeshProcess(_init(false, \"constantMeshProcess\", \"deterministic choice of first point used in meshing process (true = constant output / false = variable output)\"))",
+                                "meshingSeed(_init((unsigned int)0, \"meshingSeed\", \"seed used when picking first point in meshing process\"))"
+                            ]
+                        }
+                    ],
+                    "members": {
+                        "cellRatio": "core::Params<double>",
+                        "cellSize": "core::Params<double>",
+                        "constantMeshProcess": "core::Params<bool>",
+                        "exude": "core::Params<bool>",
+                        "exude_max_time": "core::Params<double>",
+                        "f_X0": "core::DataLinkIn<VecCoord>",
+                        "f_newX0": "core::DataOut<VecCoord>",
+                        "f_quads": "core::DataLinkIn<SeqQuads>",
+                        "f_tetrahedra": "core::DataOut<SeqTetrahedra>",
+                        "f_triangles": "core::DataLinkIn<SeqTriangles>",
+                        "facetAngle": "core::Params<double>",
+                        "facetApproximation": "core::Params<double>",
+                        "facetSize": "core::Params<double>",
+                        "frozen": "core::Params<bool>",
+                        "lloyd": "core::Params<bool>",
+                        "lloyd_max_it": "core::Params<int>",
+                        "meshingSeed": "core::Params<unsigned int>",
+                        "odt": "core::Params<bool>",
+                        "odt_max_it": "core::Params<int>",
+                        "ordering": "core::Params<int>",
+                        "perturb": "core::Params<bool>",
+                        "perturb_max_time": "core::Params<double>",
+                        "sharpEdgeAngle": "core::Params<double>",
+                        "sharpEdgeSize": "core::Params<double>"
+                    },
+                    "methods": [
+                        "AddTriangles(const VecCoord& points, const SeqTriangles& triangles, const SeqQuads& quads)",
+                        "void operator()( HDS& hds)",
+                        "MeshGenerationFromPolyhedron()",
+                        "void on_modification(core::TaskEvent_Modification *) override",
+                        "void on_validation(core::TaskEvent_TaskValidation *) override",
+                        "int countWellCentered(C3t3& c3t3)",
+                        "void printStats(C3t3& c3t3, Obj* , const char* step = \"\")",
+                        "void execute()"
+                    ],
+                    "namespace": "assist::cgal"
+                }
+            },
+            "file_hash": "a86574f4c257ad8d",
+            "include_path": "assist/cgal/task/MeshGenerationFromPolyhedron.h"
+        },
+        "src/assist/cgal/task/MeshGenerationFromPolyhedron.inl": {
+            "file_hash": "3658e375ff61654",
+            "include_path": "assist/cgal/task/MeshGenerationFromPolyhedron.inl"
+        },
+        "src/assist/cgal/task/Refine2DMesh.cpp": {
+            "factories": {
+                "core::ObjectFactory": {
+                    "RegisterObject": [
+                        {
+                            "class": "Refine2DMesh",
+                            "params": [
+                                "\"Refine2DMesh\""
+                            ]
+                        }
+                    ]
+                }
+            },
+            "file_hash": "899353ff65404d34",
+            "include_path": "assist/cgal/task/Refine2DMesh.cpp"
+        },
+        "src/assist/cgal/task/Refine2DMesh.h": {
+            "classes": {
+                "K": {
+                    "bases": [
+                        "CGAL::Exact_predicates_inexact_constructions_kernel"
+                    ]
+                },
+                "Refine2DMesh": {
+                    "bases": [
+                        "core::SimpleTaskNode",
+                        "core::TaskRequirement_Connected",
+                        "core::TaskInput_OnModification",
+                        "core::TaskInput_OnTaskValidation"
+                    ],
+                    "constructors": [
+                        {
+                            "base_calls": [],
+                            "initializers": [
+                                "core::TaskRequirement_Connected(&d_points, &d_edges, &d_edgesData1,\n                                      &d_edgesData2, &d_seedPoints, &d_regionPoints,\n                                      &d_newPoints, &d_newTriangles, &d_newEdges,\n                                      &d_newEdgesData1, &d_newEdgesData2, &d_trianglesRegion,\n                                      &d_newBdPoints)",
+                                "core::TaskInput_OnModification(&d_points, &d_edges, &d_edgesData1,&d_edgesData2, &d_seedPoints, &d_regionPoints)",
+                                "d_points( _init (\"inputPoints\", \"Position coordinates (3D, z=0)\"))",
+                                "d_edges(_init(\"inputEdges\", \"Constraints (edges)\"))",
+                                "d_edgesData1(_init(\"inputEdgesData1\", \"Data values defined on constrained edges\"))",
+                                "d_edgesData2(_init(\"inputEdgesData2\", \"Data values defined on constrained edges\"))",
+                                "d_seedPoints( _init (\"seedPoints\", \"Seed Points (3D, z=0)\") )",
+                                "d_regionPoints( _init (\"regionPoints\", \"Region Points (3D, z=0)\") )",
+                                "d_newPoints( _init (\"outputPoints\", \"New Positions coordinates (3D, z=0)\") )",
+                                "d_newTriangles(_init(\"outputTriangles\", \"List of triangles\"))",
+                                "d_newEdges(_init(\"outputEdges\", \"New constraints (edges)\"))",
+                                "d_newEdgesData1(_init(\"outputEdgesData1\", \"Data values defined on new constrained edges\"))",
+                                "d_newEdgesData2(_init(\"outputEdgesData2\", \"Data values defined on new constrained edges\"))",
+                                "d_trianglesRegion(_init(\"trianglesRegion\", \"Region for each Triangle\"))",
+                                "d_newBdPoints(_init(\"outputBdPoints\", \"Indices of points on the boundary\"))",
+                                "p_sizeCriteria(_init( 0.5, \"sizeCriteria\", \"Size Criteria\"))",
+                                "p_shapeCriteria(_init(0.125, \"shapeCriteria\", \"Shape Criteria\"))",
+                                "p_viewSeedPoints(_init(false, \"viewSeedPoints\", \"Display Seed Points\"))",
+                                "p_viewRegionPoints(_init(false, \"viewRegionPoints\", \"Display Region Points\"))",
+                                "p_useInteriorPoints( _init (true, \"useInteriorPoints\", \"should inputs points not on boundaries be input to the meshing algorithm\"))"
+                            ]
+                        }
+                    ],
+                    "members": {
+                        "d_edges": "core::DataLinkIn<SeqEdges>",
+                        "d_edgesData1": "core::DataLinkIn<VecReal>",
+                        "d_edgesData2": "core::DataLinkIn<VecReal>",
+                        "d_newBdPoints": "core::DataLinkOut<std::vector<PointID> >",
+                        "d_newEdges": "core::DataLinkOut<SeqEdges>",
+                        "d_newEdgesData1": "core::DataLinkOut<VecReal>",
+                        "d_newEdgesData2": "core::DataLinkOut<VecReal>",
+                        "d_newPoints": "core::DataLinkOut<VecCoord>",
+                        "d_newTriangles": "core::DataLinkOut<SeqTriangles>",
+                        "d_points": "core::DataLinkIn<VecCoord>",
+                        "d_regionPoints": "core::DataLinkIn<VecCoord>",
+                        "d_seedPoints": "core::DataLinkIn<VecCoord>",
+                        "d_trianglesRegion": "core::DataLinkOut<std::vector<int> >",
+                        "p_shapeCriteria": "core::Params<double>",
+                        "p_sizeCriteria": "core::Params<double>",
+                        "p_useInteriorPoints": "core::Params<bool>",
+                        "p_viewRegionPoints": "core::Params<bool>",
+                        "p_viewSeedPoints": "core::Params<bool>"
+                    },
+                    "methods": [
+                        "Refine2DMesh()",
+                        "void on_modification(core::TaskEvent_Modification * ) override",
+                        "void on_validation(core::TaskEvent_TaskValidation * ) override",
+                        "void execute()"
+                    ],
+                    "namespace": "assist::cgal"
+                }
+            },
+            "file_hash": "4fa28eda0b4190c9",
+            "include_path": "assist/cgal/task/Refine2DMesh.h"
+        },
+        "src/assist/cgal/task/Refine2DMesh.inl": {
+            "classes": {
+                "K": {
+                    "bases": [
+                        "CGAL::Exact_predicates_inexact_constructions_kernel"
+                    ]
+                }
+            },
+            "file_hash": "d1b936b10e01f19c",
+            "include_path": "assist/cgal/task/Refine2DMesh.inl"
+        },
+        "src/assist/cgal/task/TriangularConvexHull3D.cpp": {
+            "factories": {
+                "core::ObjectFactory": {
+                    "RegisterObject": [
+                        {
+                            "class": "TriangularConvexHull3D",
+                            "params": [
+                                "\"TriangularConvexHull3D\""
+                            ]
+                        }
+                    ]
+                }
+            },
+            "file_hash": "9abd647fa9a66cbe",
+            "include_path": "assist/cgal/task/TriangularConvexHull3D.cpp"
+        },
+        "src/assist/cgal/task/TriangularConvexHull3D.h": {
+            "classes": {
+                "TriangularConvexHull3D": {
+                    "bases": [
+                        "core::SimpleTaskNode",
+                        "core::TaskRequirement_Connected",
+                        "core::TaskInput_OnModification",
+                        "core::TaskInput_OnTaskValidation"
+                    ],
+                    "constructors": [
+                        {
+                            "base_calls": [],
+                            "initializers": [
+                                "core::TaskRequirement_Connected(&f_newX0,&f_triangles)",
+                                "core::TaskInput_OnModification(&f_X0)",
+                                "f_X0( _init (\"inputPoints\", \"Rest position coordinates of the degrees of freedom\") )",
+                                "f_newX0( _init (\"outputPoints\", \"New Rest position coordinates\") )",
+                                "f_triangles(_init(\"outputTriangles\", \"List of triangles\"))"
+                            ]
+                        }
+                    ],
+                    "members": {
+                        "f_X0": "core::DataLinkIn<VecCoord>",
+                        "f_newX0": "core::DataLinkOut<VecCoord>",
+                        "f_triangles": "core::DataLinkOut<SeqTriangles>"
+                    },
+                    "methods": [
+                        "TriangularConvexHull3D()",
+                        "void on_modification(core::TaskEvent_Modification * ) override",
+                        "void on_validation(core::TaskEvent_TaskValidation * ) override",
+                        "void execute()"
+                    ],
+                    "namespace": "assist::cgal"
+                }
+            },
+            "file_hash": "37b9988fd362eb05",
+            "include_path": "assist/cgal/task/TriangularConvexHull3D.h"
+        },
+        "src/assist/cgal/task/TriangularConvexHull3D.inl": {
+            "file_hash": "e662a34556f66963",
+            "include_path": "assist/cgal/task/TriangularConvexHull3D.inl"
+        },
+        "src/assist/cgal/task/UpsamplePointCloud.cpp": {
+            "factories": {
+                "core::ObjectFactory": {
+                    "RegisterObject": [
+                        {
+                            "class": "UpsamplePointCloud",
+                            "params": [
+                                "\"UpsamplePointCloud\""
+                            ]
+                        }
+                    ]
+                }
+            },
+            "file_hash": "603adf3363ce1509",
+            "include_path": "assist/cgal/task/UpsamplePointCloud.cpp"
+        },
+        "src/assist/cgal/task/UpsamplePointCloud.h": {
+            "classes": {
+                "UpsamplePointCloud": {
+                    "bases": [
+                        "core::SimpleTaskNode",
+                        "core::TaskRequirement_Connected",
+                        "core::TaskInput_OnModification",
+                        "core::TaskInput_OnTaskValidation"
+                    ],
+                    "constructors": [
+                        {
+                            "base_calls": [],
+                            "initializers": [
+                                "core::TaskRequirement_Connected(&d_positionsIn, &d_normalsIn, &d_positionsOut, &d_normalsOut)",
+                                "core::TaskInput_OnModification(&d_positionsIn, &d_normalsIn)",
+                                "d_positionsIn(_init(\"position\", \"Input point cloud positions\"))",
+                                "d_normalsIn(_init(\"normals\", \"Input point cloud normals\"))",
+                                "d_positionsOut(_init(\"outputPosition\", \"Output denser point cloud positions\"))",
+                                "d_normalsOut(_init(\"outputNormals\", \"Output normals of denser point cloud\"))"
+                            ]
+                        }
+                    ],
+                    "members": {
+                        "d_normalsIn": "core::DataLinkIn<VecCoord>",
+                        "d_normalsOut": "core::DataLinkOut<VecCoord>",
+                        "d_positionsIn": "core::DataLinkIn<VecCoord>",
+                        "d_positionsOut": "core::DataLinkOut<VecCoord>"
+                    },
+                    "methods": [
+                        "UpsamplePointCloud()",
+                        "void on_modification(core::TaskEvent_Modification *) override",
+                        "void on_validation(core::TaskEvent_TaskValidation *) override",
+                        "void execute()"
+                    ],
+                    "namespace": "assist::cgal"
+                }
+            },
+            "file_hash": "2d9b03ae0e4b89ae",
+            "include_path": "assist/cgal/task/UpsamplePointCloud.h"
+        },
+        "src/assist/initPlugin.cpp": {
+            "file_hash": "dce60354288e3620",
+            "include_path": "assist/initPlugin.cpp"
+        }
+    }
+}

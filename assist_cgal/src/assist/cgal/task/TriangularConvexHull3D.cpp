@@ -1,9 +1,9 @@
-#include <assist/cgal/task/TriangularConvexHull3D.inl>
+#include <assist/cgal/task/TriangularConvexHull3D.h>
 #include <assist/core/ObjectFactory.h>
 
 namespace assist::cgal {
 
-    int TriangularConvexHull3DClass = core::RegisterObject("TriangularConvexHull3D")
-            .add_task<TriangularConvexHull3D>();
+int TriangularConvexHull3DClass = core::ObjectFactory::RegisterObject()
+.add<TriangularConvexHull3D>("TriangularConvexHull3D");
 
 }

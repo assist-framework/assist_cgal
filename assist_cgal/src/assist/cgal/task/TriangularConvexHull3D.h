@@ -22,18 +22,24 @@
 #pragma once
 
 #include <assist/core/model/Base.h>
-#include <assist/core/model/nodes/TaskNode.h>
+#include <assist/core/model/nodes/SimpleTaskNode.h>
 #include <assist/core/type/FileName.h>
 #include <assist/core/type/Quat.h>
 #include <assist/core/type/vector.h>
-#include <assist/core/model/TaskPolicy.h>
+#include <assist/core/model/tasks/TaskInputs.h>
+#include <CGAL/Exact_predicates_inexact_constructions_kernel.h>
+#include <CGAL/point_generators_3.h>
+#include <CGAL/algorithm.h>
+#include <CGAL/Convex_hull_traits_3.h>
+#include <CGAL/convex_hull_3.h>
+#include <CGAL/Polyhedron_3.h>
 
+namespace assist::cgal {
 
-namespace assist::cgal
-{
-
-class TriangularConvexHull3D : public core::TaskNode
-{
+class TriangularConvexHull3D : public core::SimpleTaskNode
+                             , public core::TaskRequirement_Connected
+                             , public core::TaskInput_OnModification
+                             , public core::TaskInput_OnTaskValidation  {
 public:
 
     typedef double Real;
@@ -54,11 +60,6 @@ public:
     typedef typename std::vector<Quad> SeqQuads;
     typedef typename std::vector<Tetra> SeqTetrahedra;
 
-public:
-    TriangularConvexHull3D();
-    virtual ~TriangularConvexHull3D() = default;
-
-    virtual void execute(core::TaskEvent *);
 
     //Inputs
     core::DataLinkIn<VecCoord> f_X0; ///< Rest position coordinates of the degrees of freedom
@@ -66,6 +67,111 @@ public:
     //Outputs
     core::DataLinkOut<VecCoord> f_newX0; ///< New Rest position coordinates
     core::DataLinkOut<SeqTriangles> f_triangles; ///< List of triangles
+
+
+    typedef CGAL::Exact_predicates_inexact_constructions_kernel  K;
+    typedef CGAL::Convex_hull_traits_3<K>             Traits;
+    typedef CGAL::Polyhedron_3<Traits> 			      Polyhedron_3;
+    typedef Polyhedron_3::Vertex 			   		  Vertex;
+    typedef Polyhedron_3::Vertex_iterator             Vertex_iterator;
+    typedef Polyhedron_3::Vertex_handle 		      Vertex_handle;
+    typedef Polyhedron_3::Facet_iterator              Facet_iterator;
+    typedef Polyhedron_3::Facet                       Facet;
+    typedef K::Segment_3                              Segment_3;
+
+    // define point creator
+    typedef K::Point_3                                Point_3;
+    typedef CGAL::Creator_uniform_3<double, Point_3>  PointCreator;
+    typedef Polyhedron_3::Halfedge_around_facet_circulator HF_circulator;
+
+    TriangularConvexHull3D()
+    : core::TaskRequirement_Connected(&f_newX0,&f_triangles)
+    , core::TaskInput_OnModification(&f_X0)
+    , f_X0( _init ("inputPoints", "Rest position coordinates of the degrees of freedom") )
+    , f_newX0( _init ("outputPoints", "New Rest position coordinates") )
+    , f_triangles(_init("outputTriangles", "List of triangles"))
+    {}
+
+    void on_modification(core::TaskEvent_Modification * ) override { execute(); }
+
+    void on_validation(core::TaskEvent_TaskValidation * ) override { execute(); }
+
+    void execute() {
+        auto & cloudPoints = f_X0.getValue();
+        auto & newPoints = f_newX0.beginEdit();
+        auto & newTriangles = f_triangles.beginEdit();
+
+        typename VecCoord::const_iterator cloudPointsIt;
+
+        if ((!newPoints.empty()) || cloudPoints.empty()) return;
+
+        //CGAL::Random_points_in_sphere_3<Point_3, PointCreator> gen(100.0);
+        std::vector<Point_3> points;
+        for (cloudPointsIt = cloudPoints.begin() ; cloudPointsIt != cloudPoints.end() ; cloudPointsIt++)
+        {
+            //std::cout << (*cloudPointsIt) << std::endl;
+            Point_3 p((*cloudPointsIt)[0], (*cloudPointsIt)[1],(*cloudPointsIt)[2] );
+    //		p[0] = (*cloudPointsIt)[0];
+    //		p[1] = (*cloudPointsIt)[1];
+    //		p[2] = (*cloudPointsIt)[2];
+
+            points.push_back(p);
+        }
+
+        //CGAL::copy_n( gen, 2500, std::back_inserter(points) );
+
+        // define object to hold convex hull
+        CGAL::Object ch_object;
+
+        // compute convex hull
+        Polyhedron_3 P;
+        CGAL::convex_hull_3(points.begin(), points.end(), P);
+
+        newPoints.clear();
+
+        Vertex_iterator vIt;
+        Facet_iterator fIt;
+
+        int inum = 0;
+        CGAL::Unique_hash_map<Vertex_handle, int > V;
+        V.clear();
+
+        for (vIt = P.vertices_begin(); vIt != P.vertices_end() ; ++vIt)
+        {
+            V[vIt] = inum++;
+            Point_3 pointCgal = vIt->point();
+
+            Point p;
+            p[0] = CGAL::to_double(pointCgal.x());
+            p[1] = CGAL::to_double(pointCgal.y());
+            p[2] = CGAL::to_double(pointCgal.z());
+
+            newPoints.push_back(p);
+        }
+
+        newTriangles.clear();
+        //triangles
+        for (fIt = P.facets_begin(); fIt != P.facets_end() ; fIt++)
+        {
+            Triangle t;
+
+            HF_circulator h = fIt->facet_begin();
+            size_t order = 0;
+            do
+            {
+                t[order] = V[h->vertex()];
+                ++h;
+                order++;
+            }
+            while( h != fIt->facet_begin()  && order < 3);
+
+            newTriangles.push_back(t);
+        }
+        f_newX0.endEdit();
+        f_triangles.endEdit();
+    }
+
+
 };
 
 } //cgal
