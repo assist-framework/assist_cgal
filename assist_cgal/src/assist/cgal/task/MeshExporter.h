@@ -10,6 +10,8 @@
 #include <assist/core/type/fixed_array.h>
 #include <assist/core/type/vector.h>
 #include <assist/core/model/tasks/TaskInputs.h>
+#include <iomanip>
+#include <filesystem>
 
 namespace assist::cgal {
 
