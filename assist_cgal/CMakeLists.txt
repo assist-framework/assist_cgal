@@ -3,7 +3,6 @@ project(assist_cgal)
 # cmake_policy(SET CMP0074 NEW)
 
 set(CMAKE_CXX_STANDARD 17)
-add_compile_options(-Wall -Wextra -Wpedantic)
 # set(CMAKE_BUILD_TYPE RelWithDebInfo)
 
 include_directories(src/)
