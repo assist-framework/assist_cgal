@@ -35,7 +35,18 @@
 #include <CGAL/Mesh_triangulation_3.h>
 #include <CGAL/Mesh_complex_3_in_triangulation_3.h>
 #include <CGAL/Mesh_criteria_3.h>
-#include <CGAL/Labeled_image_mesh_domain_3.h>
+#if defined(__has_include)
+#  if __has_include(<CGAL/Labeled_mesh_domain_3.h>)
+#    include <CGAL/Labeled_mesh_domain_3.h>
+#    define ASSIST_CGAL_HAS_LABELED_MESH_DOMAIN 1
+#  else
+#    include <CGAL/Labeled_image_mesh_domain_3.h>
+#    define ASSIST_CGAL_HAS_LABELED_MESH_DOMAIN 0
+#  endif
+#else
+#  include <CGAL/Labeled_image_mesh_domain_3.h>
+#  define ASSIST_CGAL_HAS_LABELED_MESH_DOMAIN 0
+#endif
 #include <CGAL/Mesh_domain_with_polyline_features_3.h>
 #include <CGAL/make_mesh_3.h>
 #include <CGAL/refine_mesh_3.h>
@@ -82,7 +93,12 @@ public:
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
-    typedef CGAL::Mesh_domain_with_polyline_features_3<CGAL::Labeled_image_mesh_domain_3<CGAL::Image_3,K> >    Mesh_domain;
+    #if ASSIST_CGAL_HAS_LABELED_MESH_DOMAIN
+    typedef CGAL::Labeled_mesh_domain_3<K> Image_domain;
+#else
+    typedef CGAL::Labeled_image_mesh_domain_3<CGAL::Image_3,K> Image_domain;
+#endif
+    typedef CGAL::Mesh_domain_with_polyline_features_3<Image_domain> Mesh_domain;
 #pragma GCC diagnostic pop
 
     typedef K::Point_3 Point3;
@@ -92,7 +108,10 @@ public:
 
     // Triangulation
     typedef typename CGAL::Mesh_triangulation_3<Mesh_domain>::type Tr;
-    typedef typename CGAL::Mesh_complex_3_in_triangulation_3<Tr,Mesh_domain::Corner_index,Mesh_domain::Curve_segment_index> C3t3;
+    // Corner/curve indices are int for Mesh_domain_with_polyline_features_3.
+// Let CGAL use its default index types so this compiles with both the old
+// Curve_segment_index API and the newer Curve_index API.
+    typedef typename CGAL::Mesh_complex_3_in_triangulation_3<Tr> C3t3;
 
     // Mesh Criteria
     typedef typename CGAL::Mesh_criteria_3<Tr> Mesh_criteria;
@@ -277,7 +296,13 @@ public:
         }
 
 
+        #if ASSIST_CGAL_HAS_LABELED_MESH_DOMAIN
+        Image_domain image_domain =
+            Image_domain::create_labeled_image_mesh_domain(image3);
+        Mesh_domain domain(image_domain);
+#else
         Mesh_domain domain(image3);
+#endif
 
         int volume_dimension = 3;
         Sizing_field size(d_cellSize.getValue());
@@ -301,7 +326,7 @@ public:
         std::cout << "Create Mesh"<<std::endl;;
         Mesh_criteria criteria(edge_size=d_edgeSize.getValue(),
             facet_angle=d_facetAngle.getValue(), facet_size=d_facetSize.getValue(), facet_distance=d_facetApproximation.getValue(),
-            cell_radius_edge=d_cellRatio.getValue(), cell_size=size);
+            cell_radius_edge_ratio=d_cellRatio.getValue(), cell_size=size);
 
         size_t nfts = fts.size();
         Polylines polylines (nfts);
@@ -566,3 +591,5 @@ public:
 };
 
 } //cgal
+
+#undef ASSIST_CGAL_HAS_LABELED_MESH_DOMAIN

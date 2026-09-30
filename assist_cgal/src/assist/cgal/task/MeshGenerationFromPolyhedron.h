@@ -290,11 +290,10 @@ public:
 
         // Triangulation
         typedef typename CGAL::Mesh_triangulation_3<Mesh_domain>::type Tr;
-    #if CGAL_VERSION_NR >= CGAL_VERSION_NUMBER(3,8,0)
-        typedef typename CGAL::Mesh_complex_3_in_triangulation_3<Tr, Mesh_domain::Corner_index, Mesh_domain::Curve_segment_index> C3t3;
-    #else
+        // Compatible with both old CGAL (Curve_segment_index) and
+        // recent CGAL (Curve_index). For this domain, both feature-index
+        // types are int, which are also CGAL's C3t3 defaults.
         typedef typename CGAL::Mesh_complex_3_in_triangulation_3<Tr> C3t3;
-    #endif
 
         // Mesh Criteria
         typedef typename CGAL::Mesh_criteria_3<Tr> Mesh_criteria;
@@ -380,7 +379,7 @@ public:
                 #endif
 
                     facet_angle=facetAngle.getValue(), facet_size=facetSize.getValue(), facet_distance=facetApproximation.getValue(),
-                    cell_radius_edge=cellRatio.getValue(), cell_size=cellSize.getValue());
+                    cell_radius_edge_ratio=cellRatio.getValue(), cell_size=cellSize.getValue());
         C3t3 c3t3 = CGAL::make_mesh_3<C3t3>(domain, criteria, no_perturb(), no_exude());
 
     #else
