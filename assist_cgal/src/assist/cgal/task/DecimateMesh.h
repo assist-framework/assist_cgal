@@ -36,8 +36,8 @@
 #include <CGAL/Surface_mesh_simplification/edge_collapse.h>
 
 // Stop-condition policy
-#include <CGAL/Surface_mesh_simplification/Policies/Edge_collapse/Count_stop_predicate.h>
-#include <CGAL/Surface_mesh_simplification/Policies/Edge_collapse/Count_ratio_stop_predicate.h>
+#include <CGAL/Surface_mesh_simplification/Policies/Edge_collapse/Edge_count_stop_predicate.h>
+#include <CGAL/Surface_mesh_simplification/Policies/Edge_collapse/Edge_count_ratio_stop_predicate.h>
 #include <assist/core/model/tasks/TaskInputs.h>
 
 namespace SMS = CGAL::Surface_mesh_simplification ;
@@ -178,7 +178,7 @@ public:
 
         if (d_edgesTarget.getValue() != 0)
         {
-            SMS::Count_stop_predicate<Surface> stop(d_edgesTarget.getValue());
+            SMS::Edge_count_stop_predicate<Surface> stop(d_edgesTarget.getValue());
     #if CGAL_VERSION_NR >= CGAL_VERSION_NUMBER(4,5,0)
             SMS::edge_collapse(surface
                                ,stop
@@ -195,7 +195,7 @@ public:
         }
         else if (d_edgesRatio.getValue() != 0)
         {
-            SMS::Count_ratio_stop_predicate<Surface> stop(d_edgesRatio.getValue());
+            SMS::Edge_count_ratio_stop_predicate<Surface> stop(d_edgesRatio.getValue());
     #if CGAL_VERSION_NR >= CGAL_VERSION_NUMBER(4,5,0)
             SMS::edge_collapse(surface
                                ,stop

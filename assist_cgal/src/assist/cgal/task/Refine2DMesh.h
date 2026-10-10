@@ -209,8 +209,12 @@ public:
             listOfSeeds.push_back(CGALPoint(p[0], p[1]));
         }
 
-        //Refine
-        CGAL::refine_Delaunay_mesh_2(cdt, listOfSeeds.begin(), listOfSeeds.end(), Criteria(p_shapeCriteria.getValue(), p_sizeCriteria.getValue()));
+        // Keep the legacy seed semantics (mark=false): refine bounded
+        // connected components that do not contain a seed.
+        const Criteria criteria(p_shapeCriteria.getValue(), p_sizeCriteria.getValue());
+        CGAL::Delaunay_mesher_2<CDT, Criteria> mesher(cdt, criteria);
+        mesher.set_seeds(listOfSeeds.begin(), listOfSeeds.end(), false);
+        mesher.refine_mesh();
 
         std::map<Vertex_handle, unsigned int> mapping;
         Vertex_iterator vi = cdt.vertices_begin();
