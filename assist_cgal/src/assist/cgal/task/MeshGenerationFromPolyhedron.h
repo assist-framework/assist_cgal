@@ -27,7 +27,7 @@
 ******************************************************************************/
 #pragma once
 
-#define CGAL_MESH_3_VERBOSE 0
+// Do not define CGAL_MESH_3_VERBOSE: CGAL enables progress logs via #ifdef.
 
 #include <assist/core/model/Base.h>
 #include <assist/core/model/nodes/SimpleTaskNode.h>

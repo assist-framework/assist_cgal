@@ -140,9 +140,9 @@ public:
     core::DataOut<std::vector<Vec4u> >   d_tetrahedra; ///< List of tetrahedra
     core::DataOut<std::vector<int> >     d_tetraDomain; ///< domain of each tetrahedron
     core::DataOut<std::vector<double> >  d_outputCellData; ///< Output cell data
-    core::DataOut< std::vector<int> >    d_label; ///< label to be resized to a specific cellSize
-    core::DataOut< std::vector<double> > d_labelCellSize; ///< Uniform upper bound for the circumradii of the tetrahedra in the mesh by label
-    core::DataOut< std::vector<double> > d_labelCellData; ///< 1D cell data by label
+    core::Params<std::vector<int>> d_label; ///< label to be resized to a specific cellSize
+    core::Params<std::vector<double>> d_labelCellSize; ///< Uniform upper bound for the circumradii of the tetrahedra in the mesh by label
+    core::Params<std::vector<double>> d_labelCellData; ///< 1D cell data by label
 
     //Parameters
     core::Params<double> d_edgeSize; ///< Edge size criterium (needed for polyline features
@@ -170,7 +170,7 @@ public:
 
 
     MeshGenerationFromImage()
-        : core::TaskRequirement_Connected(&d_image,&d_transform,&d_features)
+        : core::TaskRequirement_Connected(&d_image,&d_transform)
         , core::TaskInput_OnModification(&d_image)
         , d_image(_init("image","image input"))
         , d_transform(_init("transform" , "12-param vector for trans, rot, scale, ..."))
@@ -237,7 +237,11 @@ public:
         auto & tetrahedra = d_tetrahedra.beginEdit();
         auto & tetraDomain = d_tetraDomain.beginEdit();
 
-        auto & fts = d_features.getValue();
+        // Features are optional. DataLinkIn::getValue() dereferences its source,
+        // so reading a disconnected pin would crash before meshing starts.
+        const auto* connectedFeatures = d_features.getValuePtr();
+        const std::vector<Vec3d> emptyFeatures;
+        const auto& fts = connectedFeatures ? *connectedFeatures : emptyFeatures;
 
 
         if (d_frozen.getValue())
@@ -254,40 +258,50 @@ public:
 
         if(!(d_image.getValue().empty()))
         {
-            const unsigned char * rawImg = d_image.getValue().data();
-            image::ImageTransform inT = d_transform.getValue();
-
-            unsigned dataSize = d_image.getValue().depth()*d_image.getValue().height()*d_image.getValue().width()*d_image.getValue().channels();
-            unsigned char  *volumearray =new  unsigned char[dataSize];
-            unsigned char  *vptr= volumearray;
-            memcpy(vptr, rawImg, dataSize*sizeof(unsigned char));
-
+            const auto& source = d_image.getValue();
+            const auto pixelType = source.pixelType();
+            // CGAL's labeled image domain expects one scalar per voxel.
+            // An unsupported format must never silently truncate medical labels.
+            if (source.channels() != 1 || !source.isPacked() ||
+                (pixelType != image::PixelType::UInt8 &&
+                 pixelType != image::PixelType::UInt16 &&
+                 pixelType != image::PixelType::Int16)) {
+                std::cerr << "MeshGenerationFromImage: expected a packed, single-channel"
+                             " 8/16-bit integer volume" << std::endl;
+                return;
+            }
+            const std::size_t dataSize = source.buffersize();
             _image* vrnimage = _initImage();
+            if (!vrnimage) {
+                std::cerr << "MeshGenerationFromImage: ImageIO header allocation failed" << std::endl;
+                return;
+            }
+            // Image_3 now owns the ImageIO image and frees it on every exit path.
+            image3 = CGAL::Image_3(vrnimage);
             vrnimage->vectMode = VM_SCALAR;
-            //image dimension
-            vrnimage->xdim = d_image.getValue().width(); //columns
-            vrnimage->ydim = d_image.getValue().height(); //rows
-            vrnimage->zdim = d_image.getValue().depth(); //planes
-            vrnimage->vdim = 1; //vectorial dimension
-            //voxel size
+            vrnimage->xdim = source.width();
+            vrnimage->ydim = source.height();
+            vrnimage->zdim = source.volumeDepth(); // Z slices, never bytes per channel
+            vrnimage->vdim = 1;
             vrnimage->vx = d_transform.getValue().getScale()[0];
             vrnimage->vy = d_transform.getValue().getScale()[1];
             vrnimage->vz = d_transform.getValue().getScale()[2];
-            //image translation
             vrnimage->tx = float(d_transform.getValue().getPos()[0]);
             vrnimage->ty = float(d_transform.getValue().getPos()[1]);
             vrnimage->tz = float(d_transform.getValue().getPos()[2]);
-            //image rotation
             vrnimage->rx = float(d_transform.getValue().getOrientation()[0]);
             vrnimage->ry = float(d_transform.getValue().getOrientation()[1]);
             vrnimage->rz = float(d_transform.getValue().getOrientation()[2]);
             vrnimage->endianness = END_LITTLE;
-            vrnimage->wdim = 1;
+            vrnimage->wdim = source.bytesPerChannel();
             vrnimage->wordKind = WK_FIXED;
-            vrnimage->sign = SGN_UNSIGNED;
+            vrnimage->sign = pixelType == image::PixelType::Int16 ? SGN_SIGNED : SGN_UNSIGNED;
             vrnimage->data = ImageIO_alloc(dataSize);
-            memcpy(vrnimage->data,(void*)volumearray,dataSize);
-            image3 = CGAL::Image_3(vrnimage);
+            if (!vrnimage->data) {
+                std::cerr << "MeshGenerationFromImage: ImageIO voxel allocation failed" << std::endl;
+                return;
+            }
+            std::memcpy(vrnimage->data, source.data(), dataSize);
         }
         else
         {
@@ -515,8 +529,11 @@ public:
         data.clear();
         if (d_label.getValue().size() != d_labelCellData.getValue().size())
         {
-            auto & labeldata = d_labelCellData.beginEdit();
-            labeldata.resize(d_label.getValue().size());
+            // labelCellData is user configuration, not a writable output.
+            // Preserve supplied label values, padding only missing entries.
+            auto labeldata = d_labelCellData.getValue();
+            labeldata.resize(d_label.getValue().size(), 0.0);
+            d_labelCellData.setValue(labeldata);
             std::cerr << "ERROR : label and labelCellData must have the same size... otherwise 0.0 will be apply for all layers"<<std::endl;;
         }
         if(d_labelCellData.getValue().size() > tetraDomain.size() + 1 )
@@ -525,7 +542,7 @@ public:
             data.push_back(d_labelCellData.getValue()[tetraDomain[i]-1]);
         }
 
-        std::cerr << "Generated mesh: " << nbp << " points, " << nbe << " tetrahedra."<<std::endl;;
+        std::cout << "Generated mesh: " << nbp << " points, " << nbe << " tetrahedra."<<std::endl;;
 
         d_frozen.setValue(true);
 
