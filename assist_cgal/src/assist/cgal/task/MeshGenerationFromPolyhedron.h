@@ -1,3 +1,9 @@
+#include <map>
+#include <initializer_list>
+#include <utility>
+#include <vector>
+#include <algorithm>
+#include <cstddef>
 /******************************************************************************
 *                 SOFA, Simulation Open-Framework Architecture                *
 *                    (c) 2006 INRIA, USTL, UJF, CNRS, MGH                     *
@@ -205,12 +211,8 @@ public:
     };
 
     MeshGenerationFromPolyhedron()
-        : core::TaskRequirement_Connected(&f_X0)
-        , core::TaskInput_OnModification(&f_X0, &f_newX0, &f_tetrahedra,&cellSize,&facetAngle,&facetSize,&facetApproximation,&cellRatio,&cellSize,
-#if CGAL_VERSION_NR >= CGAL_VERSION_NUMBER(3,8,0)
-                                          &sharpEdgeAngle,&sharpEdgeSize,
-#endif
-                                          &odt,&lloyd,&perturb,&exude,&odt_max_it,&lloyd_max_it,&perturb_max_time,&exude_max_time)
+        : core::TaskRequirement_Connected()
+        , core::TaskInput_OnModification()
         , f_X0( _init ("inputPoints", "Rest position coordinates of the degrees of freedom"))
         , f_triangles(_init("inputTriangles", "List of triangles"))
         , f_quads(_init("inputQuads", "List of quads (if no triangles) "))
@@ -239,7 +241,50 @@ public:
         , meshingSeed(_init((unsigned int)0, "meshingSeed", "seed used when picking first point in meshing process"))
     //    , drawTetras(_init(false, "drawTetras", "display generated tetra mesh"))
     //    , drawSurface(_init(false, "drawSurface", "display input surface mesh"))
-    {}
+    {
+        // Task policies must not inspect links or parameters before the
+        // corresponding data members have finished construction.
+        addRequirementsConnected({&f_X0});
+        // Watch actual inputs only, not output fields owned by this task.
+        addInputModification({&f_X0, &f_triangles, &f_quads,
+                              &cellSize, &facetAngle, &facetSize,
+                              &facetApproximation, &cellRatio,
+#if CGAL_VERSION_NR >= CGAL_VERSION_NUMBER(3,8,0)
+                              &sharpEdgeAngle, &sharpEdgeSize,
+#endif
+                              &odt, &lloyd, &perturb, &exude,
+                              &odt_max_it, &lloyd_max_it,
+                              &perturb_max_time, &exude_max_time});
+    }
+
+    ~MeshGenerationFromPolyhedron() override {
+        // Policies are base-class subobjects: their destructors run *after*
+        // these member inputs/parameters are gone. Unregister their callbacks
+        // while all owned fields are still alive to avoid dangling pointers.
+        delInput(&f_X0);
+        delInput(&f_triangles);
+        delInput(&f_quads);
+        auto unregisterParam = [this](core::BaseParams& p) {
+            if (auto* link = p.toConnectable()) delInput(link);
+        };
+        unregisterParam(cellSize);
+        unregisterParam(facetAngle);
+        unregisterParam(facetSize);
+        unregisterParam(facetApproximation);
+        unregisterParam(cellRatio);
+#if CGAL_VERSION_NR >= CGAL_VERSION_NUMBER(3,8,0)
+        unregisterParam(sharpEdgeAngle);
+        unregisterParam(sharpEdgeSize);
+#endif
+        unregisterParam(odt);
+        unregisterParam(lloyd);
+        unregisterParam(perturb);
+        unregisterParam(exude);
+        unregisterParam(odt_max_it);
+        unregisterParam(lloyd_max_it);
+        unregisterParam(perturb_max_time);
+        unregisterParam(exude_max_time);
+    }
 
     void on_modification(core::TaskEvent_Modification *) override { execute(); }
 
@@ -328,11 +373,65 @@ public:
 
         auto & newPoints = f_newX0.beginEdit();
         auto & tetrahedra = f_tetrahedra.beginEdit();
-
         newPoints.clear();
         tetrahedra.clear();
+        // End output edits on every early return, including invalid inputs.
+        auto finishEmpty = [&]() {
+            f_newX0.endEdit();
+            f_tetrahedra.endEdit();
+        };
         if (triangles->empty() && quads->empty())
         {
+            finishEmpty();
+            return;
+        }
+
+        // CGAL::Polyhedral_mesh_domain_3 assumes a valid closed surface.
+        // A polyhedron can contain vertices and facets yet still have
+        // non-manifold edges; CGAL's AABB tree may then dereference invalid
+        // halfedges while constructing the domain. Validate the face soup
+        // *before* passing it to CGAL, retaining the original mesh unchanged.
+        std::map<std::pair<std::size_t, std::size_t>, std::size_t> edgeIncidence;
+        std::size_t invalidFaces = 0;
+        auto addFace = [&](std::initializer_list<std::size_t> indices) {
+            std::vector<std::size_t> face(indices);
+            bool valid = face.size() >= 3;
+            for (auto index : face)
+                valid = valid && index < oldPoints.size();
+            for (std::size_t i = 0; i < face.size(); ++i)
+                for (std::size_t j = i + 1; j < face.size(); ++j)
+                    valid = valid && face[i] != face[j];
+            if (!valid) { ++invalidFaces; return; }
+            for (std::size_t i = 0; i < face.size(); ++i) {
+                auto a = face[i];
+                auto b = face[(i + 1) % face.size()];
+                if (a > b) std::swap(a, b);
+                ++edgeIncidence[{a, b}];
+            }
+        };
+        for (const auto& triangle : *triangles)
+            addFace({static_cast<std::size_t>(triangle[0]),
+                     static_cast<std::size_t>(triangle[1]),
+                     static_cast<std::size_t>(triangle[2])});
+        for (const auto& quad : *quads)
+            addFace({static_cast<std::size_t>(quad[0]),
+                     static_cast<std::size_t>(quad[1]),
+                     static_cast<std::size_t>(quad[2]),
+                     static_cast<std::size_t>(quad[3])});
+        std::size_t boundaryEdges = 0;
+        std::size_t nonManifoldEdges = 0;
+        for (const auto& edge : edgeIncidence) {
+            if (edge.second == 1) ++boundaryEdges;
+            else if (edge.second != 2) ++nonManifoldEdges;
+        }
+        if (invalidFaces || boundaryEdges || nonManifoldEdges) {
+            std::cerr << "MeshGenerationFromPolyhedron: invalid surface mesh ("
+                      << invalidFaces << " invalid faces, "
+                      << boundaryEdges << " boundary edges, "
+                      << nonManifoldEdges << " non-manifold edges); "
+                      << "cannot safely construct a CGAL volume domain."
+                      << std::endl;
+            finishEmpty();
             return;
         }
 
