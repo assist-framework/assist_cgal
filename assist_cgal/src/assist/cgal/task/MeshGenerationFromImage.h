@@ -161,6 +161,7 @@ public:
     core::Params<double> d_exudeMaxTime; ///< exude max time
     core::Params<int> d_ordering; ///< Output points and elements ordering (0 = none, 1 = longest bbox axis)
     core::Params<bool> d_frozen; ///< true to prohibit recomputations of the mesh
+    core::Params<bool> d_autoGenerate; ///< if false, defer CGAL until explicitly re-enabled
 
 
     // Display
@@ -198,8 +199,12 @@ public:
         , d_exudeMaxTime(_init(20.0, "exude_max_time", "exude max time"))
         , d_ordering(_init(0, "ordering", "Output points and elements ordering (0 = none, 1 = longest bbox axis)"))
         , d_frozen(_init(false, "frozen", "true to prohibit recomputations of the mesh"))
+        , d_autoGenerate(_init(true, "autoGenerate", "Generate on input change and task validation; set false to defer expensive meshing until enabled"))
     //    , d_drawTetras(_init(false, "drawTetras", "display generated tetra mesh"))
-    {}
+    {
+        // Params<bool> virtual-base conversion requires a constructed object.
+        addInputModification({&d_autoGenerate});
+    }
 
 
 
@@ -227,12 +232,19 @@ public:
         std::cout << step << ":  well-centered tetra = " << ((double)nb_in/(double)c3t3.number_of_cells())*100 << "%"<< std::endl;
     }
 
-    void on_modification(core::TaskEvent_Modification *) override { execute(); }
+    void on_modification(core::TaskEvent_Modification *) override {
+        if (d_autoGenerate.getValue()) execute();
+    }
 
-    void on_validation(core::TaskEvent_TaskValidation *) override { execute(); }
+    void on_validation(core::TaskEvent_TaskValidation *) override {
+        if (d_autoGenerate.getValue()) execute();
+    }
 
     void execute()
     {
+        // A frozen mesh must not leave output Data objects in edit mode.
+        if (d_frozen.getValue()) return;
+
         auto & newPoints = d_newX0.beginEdit();
         auto & tetrahedra = d_tetrahedra.beginEdit();
         auto & tetraDomain = d_tetraDomain.beginEdit();
@@ -243,9 +255,6 @@ public:
         const std::vector<Vec3d> emptyFeatures;
         const auto& fts = connectedFeatures ? *connectedFeatures : emptyFeatures;
 
-
-        if (d_frozen.getValue())
-            return;
 
         newPoints  .clear();
         tetrahedra .clear();
