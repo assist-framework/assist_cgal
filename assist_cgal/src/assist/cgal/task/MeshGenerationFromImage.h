@@ -445,7 +445,8 @@ public:
             p[2] = CGAL::to_double(pointCgal.z());
             if (Vnbe.find(vit) == Vnbe.end() || Vnbe[vit] <= 0)
             {
-                std::cout << "Un-connected point: " << p<<std::endl;;;
+                std::cout << "CGAL vertex excluded without incident tetrahedron: "
+                          << p << std::endl;
                 ++notconnected;
             }
             else
@@ -466,7 +467,8 @@ public:
             }
         }
         if (notconnected > 0)
-            std::cout << notconnected << " points are not connected to the mesh."<<std::endl;   ;
+            std::cout << "CGAL vertices excluded without incident tetrahedra: "
+                      << notconnected << std::endl;
 
         tetrahedra.clear();
         tetraDomain.clear();

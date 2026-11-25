@@ -565,7 +565,9 @@ public:
                 newPoints.push_back(p);
             }
         }
-        if (notconnected > 0) std::cerr  << notconnected << " points are not connected to the mesh."<<std::endl;
+        if (notconnected > 0)
+            std::cout << "CGAL vertices excluded without incident tetrahedra: "
+                      << notconnected << std::endl;
 
         tetrahedra.clear();
         for( Cell_iterator cit = c3t3.cells_begin() ; cit != c3t3.cells_end() ; ++cit )
