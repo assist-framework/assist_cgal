@@ -73,7 +73,7 @@ public:
     }
 
     bool writeMeshVTKXML() {
-        std::string filename = std::filesystem::absolute(d_filename.getValue()+".vtu");
+        std::string filename = std::filesystem::absolute(d_filename.getValue()+".vtu").string();
 
         std::ofstream outfile(filename.c_str());
         if (!outfile.is_open())
@@ -234,7 +234,7 @@ public:
     }
 
     bool writeMeshVTK() {
-        std::string filename = std::filesystem::absolute(d_filename.getValue()+".vtk");
+        std::string filename = std::filesystem::absolute(d_filename.getValue()+".vtk").string();
 
         std::ofstream outfile(filename.c_str());
         if (!outfile.is_open())

@@ -280,6 +280,8 @@ public:
                 return;
             }
             const std::size_t dataSize = source.buffersize();
+            // ImageIO names are global in older CGAL releases.
+            using namespace CGAL;
             _image* vrnimage = _initImage();
             if (!vrnimage) {
                 std::cerr << "MeshGenerationFromImage: ImageIO header allocation failed" << std::endl;
