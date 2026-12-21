@@ -257,6 +257,13 @@ public:
                               &perturb_max_time, &exude_max_time});
     }
 
+    // Connecting the graph must not run CGAL. The first mesh is generated
+    // when the scene is initialized; later input edits keep their old behavior.
+    void init() override {
+        m_initialized = true;
+        if (isTaskValid()) execute();
+    }
+
     ~MeshGenerationFromPolyhedron() override {
         // Policies are base-class subobjects: their destructors run *after*
         // these member inputs/parameters are gone. Unregister their callbacks
@@ -286,9 +293,13 @@ public:
         unregisterParam(exude_max_time);
     }
 
-    void on_modification(core::TaskEvent_Modification *) override { execute(); }
+    void on_modification(core::TaskEvent_Modification *) override {
+        if (m_initialized) execute();
+    }
 
-    void on_validation(core::TaskEvent_TaskValidation *) override { execute(); }
+    void on_validation(core::TaskEvent_TaskValidation *) override {
+        if (m_initialized) execute();
+    }
 
 
     template <class C3t3>
@@ -727,6 +738,8 @@ public:
     //            vparams->drawTool()->setPolygonMode(0,false);
     //    }
     //}
+private:
+    bool m_initialized = false;
 };
 
 
