@@ -54,6 +54,7 @@
 #include <CGAL/Weighted_point_3.h>
 #include <assist/core/type/vector.h>
 #include <assist/core/model/tasks/TaskInputs.h>
+#include <cstdlib>
 
 
 #define SQR(X)   ((X)*(X))
@@ -233,11 +234,14 @@ public:
     }
 
     void on_modification(core::TaskEvent_Modification *) override {
-        if (d_autoGenerate.getValue()) execute();
+        // The load-only scene bench validates construction and wiring.  A
+        // connected medical image must not launch a full CGAL solve when the
+        // runner explicitly disabled initialization and simulation.
+        if (std::getenv("ASSIST_SCENE_TEST_SKIP_INIT") == nullptr && d_autoGenerate.getValue()) execute();
     }
 
     void on_validation(core::TaskEvent_TaskValidation *) override {
-        if (d_autoGenerate.getValue()) execute();
+        if (std::getenv("ASSIST_SCENE_TEST_SKIP_INIT") == nullptr && d_autoGenerate.getValue()) execute();
     }
 
     void execute()

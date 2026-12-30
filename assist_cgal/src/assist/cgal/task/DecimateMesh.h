@@ -50,7 +50,6 @@ namespace assist::cgal {
 class DecimateMesh : public core::SimpleTaskNode
                    , public core::TaskRequirement_Connected
                    , public core::TaskInput_OnModification
-                   , public core::TaskInput_OnTaskValidation
 {
 public:
     typedef CGAL::Simple_cartesian<double> Kernel;
@@ -151,8 +150,8 @@ public:
     };
 
     DecimateMesh()
-        : core::TaskRequirement_Connected(&d_inVertices,&d_inTriangles,&d_outVertices,&d_outTriangles,&d_outNormals)
-        , core::TaskInput_OnModification(&d_edgesTarget,&d_edgesRatio)
+        : core::TaskRequirement_Connected()
+        , core::TaskInput_OnModification()
         , d_inVertices(_init("inputVertices", "List of vertices"))
         , d_inTriangles(_init("inputTriangles", "List of triangles"))
         , d_edgesTarget(_init("targetedNumberOfEdges", "Desired number of edges after simplification"))
@@ -160,11 +159,14 @@ public:
         , d_outVertices(_init("outputPoints", "New vertices after decimation") )
         , d_outTriangles(_init("outputTriangles", "New triangles after decimation") )
         , d_outNormals(_init("outputNormals", "New normals after decimation") )
-    {}
+    {
+        // Register policies only after every referenced endpoint exists.
+        addRequirementsConnected({&d_inVertices, &d_inTriangles,
+                                  &d_outVertices, &d_outTriangles, &d_outNormals});
+        addInputModification({&d_edgesTarget, &d_edgesRatio});
+    }
 
     void on_modification(core::TaskEvent_Modification *) override { execute(); }
-
-    void on_validation(core::TaskEvent_TaskValidation *) override { execute(); }
 
     void execute() {
         // Writes topology into CGAL containers

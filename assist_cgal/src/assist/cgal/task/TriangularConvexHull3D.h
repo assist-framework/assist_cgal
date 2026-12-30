@@ -97,6 +97,11 @@ public:
     void on_validation(core::TaskEvent_TaskValidation * ) override { execute(); }
 
     void execute() {
+        // Connections are restored one endpoint at a time. Do not start CGAL
+        // while one output still has no backing data signal.
+        if (!f_X0.isConnected() || !f_newX0.isConnected() || !f_triangles.isConnected())
+            return;
+
         auto & cloudPoints = f_X0.getValue();
         auto & newPoints = f_newX0.beginEdit();
         auto & newTriangles = f_triangles.beginEdit();
@@ -175,4 +180,3 @@ public:
 };
 
 } //cgal
-
